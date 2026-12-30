@@ -3,12 +3,15 @@ import {
   awardSpin,
   categoryProgress,
   emptySprint,
+  finishTurn,
   leaderboard,
+  leaders,
   migrateSprint,
   pickWeightedCelebration,
+  sprintAwards,
   startNewSprint,
 } from '../src/scoring'
-import { CATEGORY_CLEAR_BONUS, CATEGORY_SIZE, TIER_SLOTS } from '../src/tiers'
+import { CATEGORY_CLEAR_BONUS, CATEGORY_SHARE, CATEGORY_SIZE, ON_TIME_BONUS, TIER_SLOTS } from '../src/tiers'
 
 // scoring.js deliberately never imports the registry, so tests describe their own tiny
 // celebration lists instead of leaning on the real 50.
@@ -194,25 +197,14 @@ describe('awardSpin', () => {
     expect(breakdown.clearBonus).toBe(0)
   })
 
-  it('escalates the combo bonus on a second and third category finish', () => {
-    const list20 = [...fullCategory('party'), ...fullCategory('lights'), ...fullCategory('coding')]
-    const allBut = (categoryId) =>
-      Object.fromEntries(
-        list20.filter((c) => c.category === categoryId).slice(0, -1).map((c) => [c.id, 'id0']),
-      )
-    const lastOf = (categoryId) => list20.filter((c) => c.category === categoryId).at(-1)
+  it('shares a finished category with everyone who found part of it', () => {
+    const found = Object.fromEntries(list.slice(0, -1).map((c, i) => [c.id, i < 6 ? 'id1' : 'id0']))
+    const { sprint, breakdown } = awardSpin(base({ sprint: { ...emptySprint(), found }, celebration: list.at(-1) }))
 
-    let sprint = { ...emptySprint(), found: { ...allBut('party'), ...allBut('lights'), ...allBut('coding') } }
-
-    const first = awardSpin({ sprint, personId: 'id0', celebration: lastOf('party'), celebrations: list20 })
-    expect(first.breakdown.comboBonus).toBe(0)
-
-    const second = awardSpin({ sprint: first.sprint, personId: 'id0', celebration: lastOf('lights'), celebrations: list20 })
-    expect(second.breakdown.comboBonus).toBe(25)
-
-    const third = awardSpin({ sprint: second.sprint, personId: 'id0', celebration: lastOf('coding'), celebrations: list20 })
-    expect(third.breakdown.comboBonus).toBe(50)
-    expect(third.sprint.finishes.id0).toEqual(['party', 'lights', 'coding'])
+    // id0 found three earlier plus this one; id1 found six and wasn't even spinning.
+    expect(breakdown.shareBonus).toBe(4 * CATEGORY_SHARE)
+    expect(sprint.scores.id1).toBe(6 * CATEGORY_SHARE)
+    expect(sprint.scores.id0).toBe(breakdown.total)
   })
 
   it('does not mutate the sprint it was given', () => {
@@ -273,13 +265,52 @@ describe('leaderboard', () => {
   })
 
   it('drops scores belonging to people no longer on the roster', () => {
-    // Same reasoning as activePickedIds: storage is never trusted to match the roster,
+    // Storage is never trusted to match the roster,
     // so a deleted person cannot leave a phantom on the board.
     const sprint = { ...emptySprint(), scores: { id0: 3, ghost: 99 } }
     const standings = leaderboard(roster('Ada'), sprint)
 
     expect(standings).toHaveLength(1)
     expect(standings[0].name).toBe('Ada')
+  })
+})
+
+describe('finishTurn', () => {
+  it('pays the bonus up to and including the limit, and not past it', () => {
+    const at = (ms) => finishTurn({ sprint: emptySprint(), personId: 'id0', ms, limitSec: 60 })
+
+    expect(at(60000).scores.id0).toBe(ON_TIME_BONUS)
+    expect(at(60001).scores.id0).toBe(0)
+    expect(at(60001).stats.id0).toEqual({ turns: 1, onTime: 0, ms: 60001 })
+  })
+
+  it('pays nothing when there is no limit, and adds turns up', () => {
+    let sprint = finishTurn({ sprint: emptySprint(), personId: 'id0', ms: 1000, limitSec: 0 })
+    sprint = finishTurn({ sprint, personId: 'id0', ms: 3000, limitSec: 0 })
+
+    expect(sprint.scores.id0).toBe(0)
+    expect(sprint.stats.id0).toEqual({ turns: 2, onTime: 0, ms: 4000 })
+  })
+})
+
+describe('sprint recap', () => {
+  const names = roster('Ada', 'Grace', 'Alan')
+
+  it('shares first place on a tie and names nobody when nobody scored', () => {
+    expect(leaders(leaderboard(names, { ...emptySprint(), scores: { id0: 5, id1: 5, id2: 1 } }))).toEqual(['Ada', 'Grace'])
+    expect(leaders(leaderboard(names, emptySprint()))).toEqual([])
+  })
+
+  it('gives awards only to people who took part', () => {
+    const sprint = {
+      ...emptySprint(),
+      found: { a: 'id0', b: 'id0', c: 'id1' },
+      stats: { id0: { turns: 2, onTime: 1, ms: 100000 }, id1: { turns: 1, onTime: 1, ms: 20000 } },
+    }
+    const awards = Object.fromEntries(sprintAwards(names, sprint).map((a) => [a.id, a.names]))
+
+    expect(awards).toEqual({ finds: ['Ada'], onTime: ['Ada', 'Grace'], quickest: ['Grace'], longest: ['Ada'] })
+    expect(sprintAwards(names, emptySprint())).toEqual([])
   })
 })
 

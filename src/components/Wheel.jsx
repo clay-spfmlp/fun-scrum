@@ -1,118 +1,123 @@
 import { useEffect, useRef, useState } from 'react'
+import { prefersReducedMotion } from '../effects/runtime'
 import {
   CENTER,
   RADIUS,
   SPIN_DURATION_MS,
-  pointOnCircle,
+  fitLabel,
   randomExtraSpins,
   segmentAngleFor,
   segmentPath,
   spinTarget,
 } from '../wheelMath'
 
-const WHEEL_COLORS = ['#ff6b6b', '#ffd166', '#06d6a0', '#118ab2', '#8338ec', '#f72585', '#ff9f1c', '#2ec4b6']
+// All light enough for the dark labels to read against.
+const WHEEL_COLORS = ['#ff7b7b', '#ffd166', '#06d6a0', '#4cc9f0', '#b79bff', '#ff8fc0', '#ff9f1c', '#2ec4b6']
+const QUICK_SPIN_MS = 900
+// Ignore the second half of a double-click on Spin, which would otherwise skip the spin.
+const SKIP_AFTER_MS = 500
 
-export function Wheel({ names, locked, onSpinStart, onLand }) {
+// The first and last slices touch, so they mustn't share a colour.
+function colorFor(i, count) {
+  const wraps = i === count - 1 && count > 1 && i % WHEEL_COLORS.length === 0
+  return WHEEL_COLORS[wraps ? 3 : i % WHEEL_COLORS.length]
+}
+
+// onSpinStart returns whatever was drawn for this spin, and onLand gets it back with the
+// winner. They travel together because the landing can be reported by a timer that was set
+// before React re-rendered: when onLand looked the draw up in state instead, a slow
+// animation scored the previous spin's celebration.
+export function Wheel({ names, quick, emptyLabel, onSpinStart, onLand }) {
   const [rotation, setRotation] = useState(0)
-  const [spinning, setSpinning] = useState(false)
-  const winnerRef = useRef(null)
+  const [spinMs, setSpinMs] = useState(0) // 0 when it isn't spinning
+  const spinRef = useRef(null)
   const fallbackRef = useRef(null)
+  const onLandRef = useRef(onLand)
 
-  const canSpin = !spinning && !locked && names.length > 0
+  const spinning = spinMs > 0
   const segmentAngle = segmentAngleFor(names.length)
 
+  useEffect(() => {
+    onLandRef.current = onLand
+  })
+
   // A missed transitionend (backgrounded tab, interrupted animation) used to leave
-  // `spinning` stuck true and the button disabled forever, recoverable only by reload.
+  // the wheel stuck spinning and the button disabled, recoverable only by reload.
   useEffect(() => () => window.clearTimeout(fallbackRef.current), [])
 
   function finishSpin() {
     window.clearTimeout(fallbackRef.current)
-    if (!winnerRef.current) return
-    const winner = winnerRef.current
-    winnerRef.current = null
-    setSpinning(false)
-    onLand(winner)
+    const spin = spinRef.current
+    if (!spin) return
+    spinRef.current = null
+    setSpinMs(0)
+    onLandRef.current(spin.winner, spin.drawn)
   }
 
-  function handleSpin() {
-    if (!canSpin) return
+  function handleClick() {
+    if (spinRef.current) {
+      if (performance.now() - spinRef.current.startedAt > SKIP_AFTER_MS) finishSpin()
+      return
+    }
+    if (!names.length) return
+
     const winnerIndex = Math.floor(Math.random() * names.length)
-    winnerRef.current = names[winnerIndex]
+    const fast = quick || prefersReducedMotion()
+    const duration = fast ? QUICK_SPIN_MS : SPIN_DURATION_MS
 
-    setSpinning(true)
+    spinRef.current = { winner: names[winnerIndex], drawn: onSpinStart(), startedAt: performance.now() }
+    setSpinMs(duration)
     setRotation((current) =>
-      spinTarget({ rotation: current, winnerIndex, count: names.length, extraSpins: randomExtraSpins() }),
+      spinTarget({ rotation: current, winnerIndex, count: names.length, extraSpins: fast ? 0 : randomExtraSpins() }),
     )
-    onSpinStart?.()
-
-    fallbackRef.current = window.setTimeout(finishSpin, SPIN_DURATION_MS + 250)
-  }
-
-  // Each label group runs its own counter-rotation transition and transitionend
-  // bubbles, so without this guard whichever label finished first would end the spin.
-  function handleTransitionEnd(event) {
-    if (event.target !== event.currentTarget) return
-    finishSpin()
+    fallbackRef.current = window.setTimeout(finishSpin, duration + 250)
   }
 
   return (
     <div className="wheel-wrap">
-      <div className="wheel-pointer" aria-hidden="true" />
-      <svg
-        className="wheel-svg"
-        viewBox="0 0 300 300"
-        role="img"
-        aria-label={
-          names.length === 0
-            ? 'Wheel is empty — everyone has had a turn'
-            : `Wheel with ${names.length} name${names.length === 1 ? '' : 's'}`
-        }
-        style={{
-          transform: `rotate(${rotation}deg)`,
-          transitionDuration: spinning ? `${SPIN_DURATION_MS}ms` : '0ms',
-        }}
-        onTransitionEnd={handleTransitionEnd}
-      >
-        {names.length === 0 && <circle cx={CENTER} cy={CENTER} r={RADIUS} className="wheel-empty" />}
-        {names.map((entry, i) => {
-          const start = i * segmentAngle
-          const end = start + segmentAngle
-          const mid = start + segmentAngle / 2
-          const [labelX, labelY] = pointOnCircle(mid, RADIUS * 0.62)
-          return (
-            <g key={entry.id}>
-              {names.length === 1 ? (
-                <circle cx={CENTER} cy={CENTER} r={RADIUS} fill={WHEEL_COLORS[0]} stroke="#1b1b2f" strokeWidth="2" />
-              ) : (
-                <path d={segmentPath(start, end)} fill={WHEEL_COLORS[i % WHEEL_COLORS.length]} stroke="#1b1b2f" strokeWidth="2" />
-              )}
-              {/* Counter-rotate the label so it stays upright no matter where the wheel stops */}
-              <g
-                style={{
-                  transform: `rotate(${-rotation}deg)`,
-                  transformOrigin: `${labelX}px ${labelY}px`,
-                  transitionProperty: 'transform',
-                  transitionDuration: spinning ? `${SPIN_DURATION_MS}ms` : '0ms',
-                  transitionTimingFunction: 'cubic-bezier(0.14, 0.8, 0.16, 1)',
-                }}
-              >
+      {/* The dial is turned a quarter so the pointer sits on the right. Names run outward
+          along their slice, so the winner's name stops level and easy to read. */}
+      <div className="wheel-dial">
+        <div className="wheel-pointer" aria-hidden="true" />
+        <svg
+          className="wheel-svg"
+          viewBox="0 0 300 300"
+          role="img"
+          aria-label={names.length ? `Wheel with ${names.length} name${names.length === 1 ? '' : 's'}` : emptyLabel}
+          style={{ transform: `rotate(${rotation}deg)`, transitionDuration: `${spinMs}ms` }}
+          onTransitionEnd={(e) => e.target === e.currentTarget && finishSpin()}
+        >
+          {names.length === 0 && <circle cx={CENTER} cy={CENTER} r={RADIUS} className="wheel-empty" />}
+          {names.map((entry, i) => {
+            const start = i * segmentAngle
+            const label = fitLabel(entry.name, names.length)
+            const fill = colorFor(i, names.length)
+            return (
+              <g key={entry.id}>
+                {names.length === 1 ? (
+                  <circle cx={CENTER} cy={CENTER} r={RADIUS} fill={fill} stroke="#1b1b2f" strokeWidth="2" />
+                ) : (
+                  <path d={segmentPath(start, start + segmentAngle)} fill={fill} stroke="#1b1b2f" strokeWidth="2" />
+                )}
                 <text
-                  x={labelX}
-                  y={labelY}
-                  textAnchor="middle"
-                  dominantBaseline="middle"
+                  x={CENTER + RADIUS - 8}
+                  y={CENTER}
+                  textAnchor="end"
+                  dominantBaseline="central"
                   className="wheel-label"
-                  fontSize={names.length > 10 ? 10 : 14}
+                  fontSize={label.fontSize}
+                  transform={`rotate(${start + segmentAngle / 2 - 90} ${CENTER} ${CENTER})`}
                 >
-                  {entry.name}
+                  {label.text}
                 </text>
               </g>
-            </g>
-          )
-        })}
-      </svg>
-      <button className="spin-button" onClick={handleSpin} disabled={!canSpin}>
-        {names.length === 0 ? "Everyone's had a turn" : spinning ? 'Spinning…' : 'Spin the Wheel'}
+            )
+          })}
+          {names.length > 0 && <circle cx={CENTER} cy={CENTER} r="12" className="wheel-hub" />}
+        </svg>
+      </div>
+      <button className="spin-button" onClick={handleClick} disabled={!names.length}>
+        {!names.length ? emptyLabel : spinning ? 'Skip the spin' : 'Spin the Wheel'}
       </button>
     </div>
   )

@@ -11,9 +11,10 @@
 import {
   CATEGORIES,
   CATEGORY_CLEAR_BONUS,
+  CATEGORY_SHARE,
   CATEGORY_SIZE,
-  COMBO_BONUSES,
   FIRST_DISCOVERY_BONUS,
+  ON_TIME_BONUS,
   TIERS,
 } from './tiers'
 
@@ -71,6 +72,7 @@ export function emptySprint() {
     counts: {},
     dry: emptyDry(),
     finishes: {},
+    stats: {},
     hallOfFame: [],
   }
 }
@@ -78,6 +80,8 @@ export function emptySprint() {
 function plainObject(value) {
   return value && typeof value === 'object' && !Array.isArray(value) ? value : {}
 }
+
+const finite = (value) => (Number.isFinite(value) ? value : 0)
 
 // A parseable-but-wrong stored value reaches migrate untouched, so every field is
 // re-checked here rather than trusted.
@@ -105,6 +109,12 @@ export function migrateSprint(stored) {
     },
     finishes: Object.fromEntries(
       Object.entries(finishes).map(([id, list]) => [id, Array.isArray(list) ? list : []]),
+    ),
+    stats: Object.fromEntries(
+      Object.entries(plainObject(stored.stats)).map(([id, s]) => [
+        id,
+        { turns: finite(s?.turns), onTime: finite(s?.onTime), ms: finite(s?.ms) },
+      ]),
     ),
     hallOfFame: Array.isArray(stored.hallOfFame) ? stored.hallOfFame : [],
   }
@@ -201,7 +211,7 @@ export function awardSpin({ sprint, personId, celebration, celebrations }) {
     firstDiscovery: 0,
     categoryCleared: null,
     clearBonus: 0,
-    comboBonus: 0,
+    shareBonus: 0,
     total: base,
   }
 
@@ -214,30 +224,48 @@ export function awardSpin({ sprint, personId, celebration, celebrations }) {
   const found = { ...sprint.found, [celebration.id]: personId }
   const foundIds = new Set(Object.keys(found))
   const finishes = { ...sprint.finishes }
+  let scored = sprint
 
   if (isCategoryComplete(celebration.category, foundIds, celebrations)) {
     breakdown.categoryCleared = celebration.category
     breakdown.clearBonus = CATEGORY_CLEAR_BONUS
 
-    const already = finishes[personId] ?? []
-    finishes[personId] = [...already, celebration.category]
+    finishes[personId] = [...(finishes[personId] ?? []), celebration.category]
 
-    // already.length is 0 for a first finish, 1 for a second — and COMBO_BONUSES is
-    // indexed from the second finish onward.
-    breakdown.comboBonus = COMBO_BONUSES[already.length - 1] ?? 0
+    // Everyone who found part of the category shares in finishing it. The spinner's own
+    // share goes through the breakdown so the card adds up to what they were paid.
+    celebrations
+      .filter((c) => c.category === celebration.category)
+      .forEach((c) => {
+        const finder = found[c.id]
+        if (finder === personId) breakdown.shareBonus += CATEGORY_SHARE
+        else scored = addPoints(scored, finder, CATEGORY_SHARE)
+      })
   }
 
-  breakdown.total = base + breakdown.firstDiscovery + breakdown.clearBonus + breakdown.comboBonus
+  breakdown.total = base + breakdown.firstDiscovery + breakdown.clearBonus + breakdown.shareBonus
 
-  return { sprint: { ...addPoints(sprint, personId, breakdown.total), ...odds, found, finishes }, breakdown }
+  return { sprint: { ...addPoints(scored, personId, breakdown.total), ...odds, found, finishes }, breakdown }
+}
+
+// Closes a turn: records how long it took and pays the on-time bonus. No limit, no bonus.
+export function finishTurn({ sprint, personId, ms, limitSec }) {
+  const onTime = limitSec > 0 && ms <= limitSec * 1000
+  const before = sprint.stats[personId] ?? { turns: 0, onTime: 0, ms: 0 }
+  const stats = {
+    ...sprint.stats,
+    [personId]: { turns: before.turns + 1, onTime: before.onTime + (onTime ? 1 : 0), ms: before.ms + ms },
+  }
+
+  return { ...addPoints(sprint, personId, onTime ? ON_TIME_BONUS : 0), stats }
 }
 
 function addPoints(sprint, personId, points) {
   return { ...sprint, scores: { ...sprint.scores, [personId]: (sprint.scores[personId] ?? 0) + points } }
 }
 
-// Derived against the live roster on every call rather than trusted from storage, the
-// same way activePickedIds does — so deleting someone can't leave a phantom on the board.
+// Derived against the live roster on every call rather than trusted from storage, so
+// deleting someone can't leave a phantom on the board.
 // Ties break on name so the order is stable rather than dependent on object key order.
 export function leaderboard(names, sprint) {
   return names
@@ -248,6 +276,42 @@ export function leaderboard(names, sprint) {
       finishes: (sprint.finishes[entry.id] ?? []).length,
     }))
     .sort((a, b) => b.points - a.points || a.name.localeCompare(b.name))
+}
+
+// People tied for first share it, rather than the alphabet deciding.
+export function leaders(standings) {
+  const top = standings[0]?.points ?? 0
+  return top > 0 ? standings.filter((entry) => entry.points === top).map((entry) => entry.name) : []
+}
+
+// The fun awards on the sprint recap. An award nobody qualifies for is left out.
+export function sprintAwards(names, sprint) {
+  const people = names.map((entry) => {
+    const stats = sprint.stats[entry.id] ?? { turns: 0, onTime: 0, ms: 0 }
+    return {
+      name: entry.name,
+      finds: Object.values(sprint.found).filter((id) => id === entry.id).length,
+      onTime: stats.onTime,
+      average: stats.turns ? stats.ms / stats.turns : null,
+    }
+  })
+  const talkers = people.filter((p) => p.average !== null)
+
+  const best = (id, label, list, key, detail, pick = Math.max) => {
+    if (!list.length) return null
+    const value = pick(...list.map((p) => p[key]))
+    if (!value) return null
+    return { id, label, names: list.filter((p) => p[key] === value).map((p) => p.name), detail: detail(value) }
+  }
+  const seconds = (ms) => `${Math.max(1, Math.round(ms / 1000))}s average`
+
+  return [
+    best('finds', 'Treasure hunter', people, 'finds', (n) => `${n} first ${n === 1 ? 'discovery' : 'discoveries'}`),
+    best('onTime', 'Clock keeper', people, 'onTime', (n) => `${n} on-time update${n === 1 ? '' : 's'}`),
+    // With one talker, quickest and longest would be the same person.
+    talkers.length > 1 ? best('quickest', 'Speed talker', talkers, 'average', seconds, Math.min) : null,
+    talkers.length > 1 ? best('longest', 'Storyteller', talkers, 'average', seconds) : null,
+  ].filter(Boolean)
 }
 
 // Archives the finished sprint and returns a clean one. The board (`found`) resets with
@@ -263,7 +327,8 @@ export function startNewSprint(sprint, names, now) {
         {
           startedAt: sprint.startedAt,
           endedAt: now,
-          winner: standings[0]?.name ?? null,
+          winner: leaders(standings).join(' & ') || null,
+          awards: sprintAwards(names, sprint),
           standings: standings.map(({ name, points }) => ({ name, points })),
           collected: Object.keys(sprint.found).length,
         },

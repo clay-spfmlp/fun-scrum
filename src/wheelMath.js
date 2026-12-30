@@ -37,6 +37,22 @@ export function landedIndex(rotation, count) {
   return Math.floor(mod360(-rotation) / segmentAngleFor(count)) % count
 }
 
+// Names run outward along their slice, so the room each one has is the length of the slice
+// and doesn't shrink as the team grows. Size to fit that, and to the slice's width near
+// the hub, then shorten anything that would still be too small to read.
+export const LABEL_LENGTH = 100
+const CHAR_WIDTH = 0.58 // of the font size, on average, for a bold sans-serif
+const MIN_FONT = 7.5
+
+export function fitLabel(name, count) {
+  const sliceWidth = count > 2 ? 2 * 55 * Math.sin(Math.PI / count) : 40
+  const cap = Math.max(MIN_FONT, Math.min(16, sliceWidth * 0.8))
+  const chars = [...name]
+  const fontSize = Math.min(cap, Math.max(MIN_FONT, LABEL_LENGTH / (chars.length * CHAR_WIDTH)))
+  const room = Math.floor(LABEL_LENGTH / (fontSize * CHAR_WIDTH) + 0.001)
+  return { fontSize, text: chars.length > room ? `${chars.slice(0, room - 1).join('').trimEnd()}…` : name }
+}
+
 export function randomExtraSpins() {
   return 5 + Math.floor(Math.random() * 3) // 5-7 full turns for effect
 }

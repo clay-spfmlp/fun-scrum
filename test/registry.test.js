@@ -1,5 +1,6 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { gainFor, LOUDNESS, TARGET_LOUDNESS } from '../src/effects/loudness'
 import { CATEGORY_IDS, CATEGORY_SIZE, TIERS, TIER_SLOTS } from '../src/tiers'
 
 // Analysed as source text rather than imported: the registry pulls in canvas-confetti
@@ -10,7 +11,7 @@ const ASSET_PATTERN = /'(\/(?:images|sounds)\/[^']+)'/g
 
 function celebrationBlocks() {
   const blocks = []
-  const lines = source.split('\n')
+  const lines = source.split(/\r?\n/)
 
   lines.forEach((line, i) => {
     const id = /^ {4}id: '([^']+)',$/.exec(line)
@@ -83,6 +84,25 @@ describe('celebration registry', () => {
       .filter((value) => value < 50)
 
     expect(suspicious).toEqual([])
+  })
+
+  // Without a measurement a clip plays at whatever level it was recorded, which is how one
+  // ended up 35 times louder than another.
+  const sceneFiles = ['legendary', 'epic', 'rare', 'uncommon', 'common'].flatMap((dir) =>
+    readdirSync(new URL(`../src/effects/${dir}/`, import.meta.url)).map((file) => [dir, file.replace('.js', '')]),
+  )
+  it.each(sceneFiles)('%s/%s declares exactly the assets it loads', async (dir, file) => {
+    const { assets } = await import(`../src/effects/${dir}/${file}.js`)
+    const code = readFileSync(new URL(`../src/effects/${dir}/${file}.js`, import.meta.url), 'utf8')
+    const used = [...code.matchAll(ASSET_PATTERN)].map((m) => m[1])
+    expect([...assets].sort()).toEqual([...new Set(used)].sort())
+    for (const asset of assets) expect(existsSync(new URL(`../public${asset}`, import.meta.url)), asset).toBe(true)
+  })
+
+  it('has a loudness measurement for every sound file, and levels them with it', () => {
+    const files = readdirSync(new URL('../public/sounds', import.meta.url)).map((f) => f.replace(/\.mp3$/, ''))
+    expect(Object.keys(LOUDNESS).sort()).toEqual(files.sort())
+    expect(gainFor('/sounds/nooo.mp3') * LOUDNESS.nooo).toBeCloseTo(TARGET_LOUDNESS)
   })
 
   // The board is a 10x10 grid and every category holds the same tier spread, which is
