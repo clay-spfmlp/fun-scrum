@@ -1,7 +1,7 @@
 // Rick Rolled: a boring Common turns up, the drums knock it apart, and it was him all along.
 import { flash, screenShake } from '../primitives'
 import { later, prefersReducedMotion, spawn } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playPop, playSample } from '../sound'
 
 const RICK = '/images/rick-roll.webp'
@@ -111,7 +111,7 @@ function setting(w, h, narrow) {
   )
   const arches = narrow
     ? arch(150, 330, floor, 'blue') + arch(710, 330, floor, 'pink')
-    : arch(230, 320, floor, 'blue') + arch(mid, 400, floor, 'pink') + arch(1370, 320, floor, 'blue')
+    : arch(230, 320, floor, 'blue') + arch(mid, 400, floor, 'pink') + arch(w - 230, 320, floor, 'blue')
   // Squares that get longer toward the viewer.
   const rows = 7
   const depth = (i) => floor + (h - floor) * (i / rows) ** 1.7
@@ -144,6 +144,8 @@ function bait(container, winner) {
   root.querySelector('.rk-who').textContent = winner
   spawn(container, root, DROP + 300)
   const card = root.querySelector('.rk-fake')
+  // The slide fills a big screen the way a shared one does; the card matches the real one.
+  if (card.matches('.rk-slide')) card.style.zoom = Math.max(1, Math.min(window.innerWidth / 1150, window.innerHeight / 620))
   card.animate([{ opacity: 0, transform: 'translateY(14px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'ease-out', fill: 'both' })
   if (prefersReducedMotion()) return later(() => root.remove(), DROP)
 
@@ -160,7 +162,7 @@ function bait(container, winner) {
 export function run(container, { winner, names } = {}) {
   const name = winner ?? 'YOU'
   const narrow = window.innerHeight > window.innerWidth
-  const [w, h] = narrow ? [860, Math.round((860 * window.innerHeight) / window.innerWidth)] : [1600, 900]
+  const [w, h] = narrow ? [860, Math.round((860 * window.innerHeight) / window.innerWidth)] : [stageWidth(), Math.round((stageWidth() * window.innerHeight) / window.innerWidth)]
   const fill = (svg, className) =>
     `<svg class="${className}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice">${svg}</svg>`
 

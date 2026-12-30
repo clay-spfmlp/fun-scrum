@@ -281,7 +281,7 @@ function drawCorridor(ctx, l, wall, sabers, clash) {
   ctx.restore()
 }
 
-function drawClip(ctx, l, sheet, t, tiny) {
+function drawClip(ctx, l, sheet, t, tiny, soft) {
   const i = Math.max(0, Math.min(FRAME.count - 1, Math.floor((t - OPEN) / FRAME.ms)))
   const from = [(i % FRAME.cols) * FRAME.w, Math.floor(i / FRAME.cols) * FRAME.h, FRAME.w, FRAME.h]
   // Shrinking the frame to a few pixels and back is a blur that costs nothing.
@@ -290,7 +290,16 @@ function drawClip(ctx, l, sheet, t, tiny) {
   ctx.drawImage(tiny.canvas, l.cx - (FRAME.w * cover) / 2, l.H / 2 - (FRAME.h * cover) / 2, FRAME.w * cover, FRAME.h * cover)
   ctx.fillStyle = 'rgba(0,0,0,.55)'
   ctx.fillRect(0, 0, l.W, l.H)
-  ctx.drawImage(sheet, ...from, l.clipX, l.top, l.clipW, l.clipH)
+  if (!l.wide) return ctx.drawImage(sheet, ...from, l.clipX, l.top, l.clipW, l.clipH)
+  // A wide screen has room at the sides, so the picture melts into the blur instead of ending.
+  soft.globalCompositeOperation = 'copy'
+  soft.drawImage(sheet, ...from, 0, 0, FRAME.w, FRAME.h)
+  soft.globalCompositeOperation = 'destination-in'
+  const edge = soft.createLinearGradient(0, 0, FRAME.w, 0)
+  for (const [at, alpha] of [[0, 0], [0.13, 1], [0.87, 1], [1, 0]]) edge.addColorStop(at, `rgba(0,0,0,${alpha})`)
+  soft.fillStyle = edge
+  soft.fillRect(0, 0, FRAME.w, FRAME.h)
+  ctx.drawImage(soft.canvas, l.clipX, l.top, l.clipW, l.clipH)
 }
 
 const STARS = Array.from({ length: 260 }, () => [Math.random(), Math.random(), 0.4 + Math.random() ** 3 * 1.6, 0.3 + Math.random() * 0.7])
@@ -308,8 +317,8 @@ function drawStars(ctx, l) {
 
 // The two sabers, crossed and small, at the point the crawl travels to.
 function drawCrest(ctx, l, t) {
-  const size = l.wide ? l.H * 0.27 : l.W * 0.56
-  const y = l.H * (l.wide ? 0.215 : 0.32)
+  const size = l.wide ? l.H * 0.25 : l.W * 0.56
+  const y = l.H * (l.wide ? 0.235 : 0.32)
   for (const [side, look] of [[-1, GREEN], [1, RED]]) {
     const angle = side < 0 ? 38 : 142
     drawSaber(ctx, { x: l.cx + side * size * 0.52, y, angle, length: size * 1.18, lit: 1, width: size * 0.021 }, look, t)
@@ -325,7 +334,7 @@ function crawl(container, name, reduced) {
   root.setAttribute('aria-hidden', 'true')
   root.style.cssText = `position:fixed;inset:0;z-index:41;overflow:hidden;pointer-events:none;perspective:${window.innerHeight * 0.8}px;perspective-origin:50% 30%`
   const text = document.createElement('div')
-  text.style.cssText = `position:absolute;left:50%;bottom:${wide ? 4 : 17}%;width:${width}px;margin-left:${-width / 2}px;transform-origin:50% 100%;color:#ffd21f;text-align:center;font:700 ${size}px/1.22 'News Gothic MT','Franklin Gothic Medium','Helvetica Neue',Arial,sans-serif`
+  text.style.cssText = `position:absolute;left:50%;bottom:${wide ? 7 : 17}%;width:${width}px;margin-left:${-width / 2}px;transform-origin:50% 100%;color:#ffd21f;text-align:center;font:700 ${size}px/1.22 'News Gothic MT','Franklin Gothic Medium','Helvetica Neue',Arial,sans-serif`
   const line = (words, css) => {
     const el = document.createElement('div')
     el.textContent = words
@@ -361,6 +370,7 @@ export function run(container, { winner } = {}) {
   ctx.scale(sharp, sharp)
   ctx.imageSmoothingQuality = 'high'
   const tiny = Object.assign(document.createElement('canvas'), { width: 24, height: 18 }).getContext('2d')
+  const soft = Object.assign(document.createElement('canvas'), { width: FRAME.w, height: FRAME.h }).getContext('2d')
   const wall = paintCorridor(l)
   const sheet = new Image()
   sheet.src = CLIP
@@ -387,7 +397,7 @@ export function run(container, { winner } = {}) {
       ctx.beginPath()
       ctx.arc(l.cx, l.cy, radius, 0, 7)
       ctx.clip()
-      drawClip(ctx, l, sheet, t, tiny)
+      drawClip(ctx, l, sheet, t, tiny, soft)
       ctx.restore()
       if (hole < 1) {
         ctx.save()

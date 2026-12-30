@@ -2,7 +2,7 @@
 // Discovery's launch on July 4 2006, with the real commentary. Footage and sound: NASA.
 import { confettiBurst } from '../primitives'
 import { later, prefersReducedMotion, spawn } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playArpeggio, playErrorChord, playPop, playRumble, playSample, playThump, playWhoosh } from '../sound'
 
 const LAUNCH = '/images/cosmic-ascension-launch.webp'
@@ -133,9 +133,11 @@ export function run(container, { winner } = {}) {
   const filmW = Math.max(w * 1.06, h * 1.1 * FRAME)
   const filmH = filmW / FRAME
   const margin = Math.min(w, h) * 0.03
+  // It opens on the whole shuttle: a wide window is too short for that and the grass as well.
+  const start = Math.min(-margin, Math.max(h - filmH + margin, -filmH * 0.2))
   film.style.cssText = `width:${filmW}px;height:${filmH}px;left:${w / 2 - filmW * 0.515}px;top:0`
   rollFilm(film)
-  go('.cosm-film', [{ transform: `translateY(${h - filmH + margin}px)` }, { transform: `translateY(${-margin}px)` }], LIFT + 500, 1500, 'ease-in-out')
+  go('.cosm-film', [{ transform: `translateY(${start}px)` }, { transform: `translateY(${-margin}px)` }], LIFT + 500, 1500, 'ease-in-out')
   find('.cosm-shot').animate([{ visibility: 'visible' }, { visibility: 'hidden' }], { duration: 1, delay: SPACE, fill: 'both', easing: 'step-end' })
   if (!reduced) {
     // Barely there as the engines start, and a proper rattle by the time it clears the tower.
@@ -167,12 +169,12 @@ export function run(container, { winner } = {}) {
   go('.cosm-sun', [{ transform: `translateY(${h * 0.4}px) scale(.3)`, opacity: 0 }, { transform: 'translateY(0) scale(1)', opacity: 1 }], SPACE - 100, 1500, 'cubic-bezier(.15,.7,.3,1)')
 
   // --- Mission control, and the patch
-  const W = wide ? 1600 : 860
+  const W = stageWidth()
   const H = (W * h) / w
   const list = wide ? { x: 44, y: 44, w: 500 } : { x: 40, y: H - 500, w: 780 }
   const row = wide ? 66 : 74
   const size = wide ? 42 : 50
-  const clock = wide ? { x: 1096, y: 44, w: 460, h: 262 } : { x: 40, y: 44, w: 780, h: 232 }
+  const clock = wide ? { x: W - 504, y: 44, w: 460, h: 262 } : { x: 40, y: 44, w: 780, h: 232 }
   const listH = row * 5 + 118
   const R = wide ? 0.76 : 0.85
   const ribbon = wide ? 640 : 432
@@ -211,10 +213,10 @@ export function run(container, { winner } = {}) {
       </g></g>
       <g class="cosm-shout" style="transform-box:fill-box;transform-origin:center">${
         wide
-          ? '<text class="shout" x="800" y="838" font-size="142" text-anchor="middle">WE HAVE LIFTOFF</text>'
+          ? `<text class="shout" x="${W / 2}" y="838" font-size="142" text-anchor="middle">WE HAVE LIFTOFF</text>`
           : `<text class="shout" x="430" y="${H - 260}" font-size="150" text-anchor="middle">WE HAVE</text><text class="shout" x="430" y="${H - 100}" font-size="172" text-anchor="middle">LIFTOFF</text>`
       }</g>
-      <g transform="translate(${wide ? 690 : W / 2} ${wide ? 460 : H * 0.44}) scale(${R})"><g class="cosm-patch" style="transform-origin:0 0">
+      <g transform="translate(${wide ? W / 2 - 110 : W / 2} ${wide ? 460 : H * 0.44}) scale(${R})"><g class="cosm-patch" style="transform-origin:0 0">
         ${patch(ribbon)}
         <g clip-path="url(#cosm-rim)"><g transform="rotate(20)"><rect class="cosm-gleam" x="-90" y="-600" width="180" height="1200" fill="url(#cosm-shine)"/></g></g>
       </g></g>`,

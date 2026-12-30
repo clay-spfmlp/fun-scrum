@@ -42,6 +42,14 @@ export function scene(container, { duration, background, svg = '', className = '
   return { root, move, write }
 }
 
+// How many units wide a full-screen drawing should be. An upright phone gets 860. Anything wider
+// than it is tall gets at least 1600, and enough more that it is never under 900 tall: a browser
+// window with its tabs and address bar is wider than 16:9, and would lose the bottom otherwise.
+export function stageWidth() {
+  const shape = window.innerWidth / window.innerHeight
+  return shape > 1 ? Math.max(1600, Math.round(900 * shape)) : 860
+}
+
 // SVG text can't shrink to fit by itself, and names vary from "Jo" to a full signature.
 export function fitSize(text, size, width) {
   return Math.min(size, Math.floor(width / (Math.max(1, text.length) * 0.64)))
@@ -150,12 +158,18 @@ export function toastScene(container, { name = 'YOU', duration = 6300, fireworks
   const at = (x, y) => [x * 1.25, y * 1.25 - 110]
   // An upright phone moves in on the face and the glass, with sky above and the name below.
   const tall = window.innerHeight > window.innerWidth
-  const [left, wide] = tall ? [205, 880] : [0, 1600]
+  const wide = tall ? 880 : stageWidth()
+  const left = tall ? 205 : 800 - wide / 2
   const high = tall ? (wide * window.innerHeight) / window.innerWidth : 900
   const top = tall ? Math.max(-110 - (high - 1200) * 0.45, -500) : 0
   const middle = left + wide / 2
   const words = tall ? Math.min(top + high - 260, 1150) : 716
-  const reframe = ({ root }) => tall && root.querySelector('svg').setAttribute('viewBox', `${left} ${top} ${wide} ${high}`)
+  const reframe = ({ root }) => {
+    root.querySelector('svg').setAttribute('viewBox', `${left} ${top} ${wide} ${high}`)
+    // On a wide screen the picture grows from the middle to reach both sides.
+    if (!tall) root.querySelector('.camera').style.transformOrigin = '800px 380px'
+  }
+  const fill = tall ? 1 : wide / 1600
   const photo = (src) => `<image href="${src}" x="0" y="-110" width="1600" height="1200"/>`
   const lights = [[97, 330], [25, 190], [183, 82], [183, 128], [247, 57], [341, 30], [283, 170], [896, 220], [1030, 222], [1100, 268], [1135, 125], [887, 360], [867, 455], [1002, 460], [1113, 515], [1226, 500], [1207, 648], [1135, 846], [15, 625]]
   const fan = (x, flip) =>
@@ -166,10 +180,10 @@ export function toastScene(container, { name = 'YOU', duration = 6300, fireworks
     move(
       '.camera',
       [
-        { transform: 'scale(1.35)', easing: 'linear' },
-        { transform: 'scale(1.28)', offset: 0.26, easing: 'cubic-bezier(.6,0,.2,1)' },
-        { transform: 'scale(1)', offset: 0.41, easing: 'linear' },
-        { transform: 'scale(1.08)' },
+        { transform: `scale(${1.35 * fill})`, easing: 'linear' },
+        { transform: `scale(${1.28 * fill})`, offset: 0.26, easing: 'cubic-bezier(.6,0,.2,1)' },
+        { transform: `scale(${fill})`, offset: 0.41, easing: 'linear' },
+        { transform: `scale(${1.08 * fill})` },
       ],
       { ms: duration, easing: 'linear' },
     )
@@ -219,20 +233,25 @@ export function toastScene(container, { name = 'YOU', duration = 6300, fireworks
 // How a training montage always ends: the freeze-frame, at the top of the steps, at sunrise.
 export function championFreeze(container, { src, name = 'THE CHAMP', duration = 3200 } = {}) {
   const ray = (i) => `<path d="M800 420 ${800 + 1700 * Math.cos(i)} ${420 + 1700 * Math.sin(i)} ${800 + 1700 * Math.cos(i + 0.2)} ${420 + 1700 * Math.sin(i + 0.2)}Z"/>`
-  const column = (x) => `<path d="M${x - 14} -400H${x + 104}V-376H${x - 14}ZM${x} -376H${x + 90}V640H${x}Z"/>`
+  const column = (x) => `<path d="M${x - 26} 90H${x + 126}V118H${x - 26}ZM${x - 12} 118H${x + 112}V142H${x - 12}ZM${x} 142H${x + 100}V590H${x}ZM${x - 16} 590H${x + 116}V640H${x - 16}Z"/>
+    <path d="M${x + 22} 142V590M${x + 50} 142V590M${x + 78} 142V590" stroke="#74365a" stroke-width="7"/>`
+  // An upright phone moves in on the photograph, with the steps running on down to the bottom.
+  const tall = window.innerHeight > window.innerWidth
+  const high = tall ? (1040 * window.innerHeight) / window.innerWidth : 900
   const { root, move, write } = scene(container, {
     duration,
     background: 'linear-gradient(#3b1c5a, #c2436b 38%, #ff8a4c 66%, #ffd07a)',
     svg: `
       <g class="rays" fill="#ffe9a8" opacity=".3">${Array.from({ length: 16 }, (_, i) => ray((i * Math.PI) / 8)).join('')}</g>
-      <g fill="#4a1f3d">${[-560, -330, -100, 1610, 1840, 2070].map(column).join('')}</g>
-      ${[0, 1, 2, 3, 4, 5, 6].map((i) => `<path d="M${-700 - i * 60} ${630 + i * 52}H${2300 + i * 60}V${682 + i * 52}H${-700 - i * 60}Z" fill="${i % 2 ? '#7d3b4e' : '#6b3044'}"/><path d="M${-700 - i * 60} ${630 + i * 52}H${2300 + i * 60}v7H${-700 - i * 60}Z" fill="#ffc48f"/>`).join('')}
+      ${tall ? '' : `<path d="M-1500 40H3100V90H-1500Z" fill="#4a1f3d"/><g fill="#4a1f3d">${[-440, -190, 60, 1440, 1690, 1940].map(column).join('')}</g>`}
+      ${Array.from({ length: tall ? 34 : 7 }, (_, i) => i).map((i) => `<path d="M${-700 - i * 60} ${630 + i * 52}H${2300 + i * 60}V${682 + i * 52}H${-700 - i * 60}Z" fill="${i % 2 ? '#7d3b4e' : '#6b3044'}"/><path d="M${-700 - i * 60} ${630 + i * 52}H${2300 + i * 60}v7H${-700 - i * 60}Z" fill="#ffc48f"/>`).join('')}
       <g class="photo"><g transform="rotate(-3 800 330)">
         <rect x="318" y="28" width="964" height="600" fill="#fffaf0"/><image x="338" y="48" width="924" height="539" preserveAspectRatio="xMidYMid slice"/>
       </g></g>
-      <text class="shout champ" x="800" y="745" text-anchor="middle" font-size="${fitSize(name, 170, 1450)}"></text>
+      <text class="shout champ" x="800" y="745" text-anchor="middle" font-size="${fitSize(name, 170, tall ? 980 : 1450)}"></text>
       <text class="shout champ" x="800" y="850" text-anchor="middle" font-size="84" style="fill:#fff">GOES THE DISTANCE</text>`,
   })
+  if (tall) root.querySelector('svg').setAttribute('viewBox', `280 ${430 - high / 2} 1040 ${high}`)
   write('.champ:first-of-type', name)
   root.querySelector('.photo image').setAttribute('href', src)
   move('.rays', [{ transform: 'rotate(0deg)' }, { transform: 'rotate(40deg)' }], { ms: duration, easing: 'linear' })

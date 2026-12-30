@@ -2,7 +2,7 @@
 // the whole office joins in around the clip.
 import { confettiBurst, flash } from '../primitives'
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playSample } from '../sound'
 
 const CLIP = '/images/harlem-shake.webp'
@@ -107,8 +107,8 @@ const status = (text, size, busy = true) => {
 // The room itself: x 0 is the middle, y 0 the top of the screen.
 function room(W, H, wide) {
   const floor = wide ? 590 : 960
-  const [wx, wy, ww, wh] = wide ? [-770, 40, 900, 400] : [-110, 70, 510, 520]
-  const [cx, cy, cr] = wide ? [270, 130, 74] : [-270, 170, 96]
+  const [wx, wy, ww, wh] = wide ? [30 - W / 2, 40, W / 2 + 100, 400] : [-110, 70, 510, 520]
+  const [cx, cy, cr] = wide ? [W * 0.169, 130, 74] : [-270, 170, 96]
   return `<defs>
     <linearGradient id="hs-shell" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#aeb9ca"/></linearGradient>
     <linearGradient id="hs-wall" x2="0" y2="1"><stop stop-color="#3c566e"/><stop offset="1" stop-color="#6f8ea3"/></linearGradient>
@@ -128,7 +128,7 @@ function room(W, H, wide) {
     <rect x="${-W}" y="${floor}" width="${W * 2}" height="${H}" fill="url(#hs-floor)"/>${times(15, (i) => `<path d="M${(i - 7) * 90} ${floor}L${(i - 7) * 330} ${H + 60}" stroke="#2c1c2a" stroke-opacity=".3" stroke-width="4"/>`)}
     <rect x="${-W}" y="${floor - 18}" width="${W * 2}" height="20" fill="#e8e2d6"/>
     <path d="M${wx + 60} ${floor + 30}h${ww * 0.8}l-120 ${H - floor - 90}h${-ww * 0.8}z" fill="#ffd9a0" opacity=".16"/>
-    ${(wide ? [-450, 0, 450] : [-215, 215]).map((x) => `<path d="M${x - 60} 40h120L${x + 230} ${floor + 60}H${x - 230}z" fill="url(#hs-light)" opacity=".55"/><path d="M${x} -60V6" stroke="#20242e" stroke-width="6"/><path d="M${x - 62} 42q4-44 62-44t62 44z" fill="#f2b33d"/><ellipse cx="${x}" cy="42" rx="62" ry="9" fill="#fff6c9"/>`).join('')}`
+    ${(wide ? [-W * 0.28, 0, W * 0.28] : [-215, 215]).map((x) => `<path d="M${x - 60} 40h120L${x + 230} ${floor + 60}H${x - 230}z" fill="url(#hs-light)" opacity=".55"/><path d="M${x} -60V6" stroke="#20242e" stroke-width="6"/><path d="M${x - 62} 42q4-44 62-44t62 44z" fill="#f2b33d"/><ellipse cx="${x}" cy="42" rx="62" ry="9" fill="#fff6c9"/>`).join('')}`
 }
 
 // Two lines for a long name on a phone, cut at the space nearest the middle.
@@ -141,7 +141,9 @@ function nameLines(name, wide) {
 
 export function run(container, { winner } = {}) {
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth()
+  // Further apart on a wider screen.
+  const apart = wide ? W / 1600 : 1
   const unit = window.innerWidth / W
   const H = window.innerHeight / unit
   const box = `${-W / 2} 0 ${W} ${H}`
@@ -180,17 +182,17 @@ export function run(container, { winner } = {}) {
     ['Do not disturb', '#4fae8e', '#2c7560', '', '#ffd23f'],
     ['At lunch', '#8a93a6', '#565f72', '', '#8fe388'],
   ]
-  const spots = wide ? [-632, -282, 282, 632] : [-218, 218]
+  const spots = wide ? [-632 * apart, -282 * apart, 282 * apart, 632 * apart] : [-218, 218]
   const deskY = wide ? 690 : 1060
   spots.forEach((x, i) => put(quiet, desk(i * 3 + 1, seats[i][4]), 'hs-desk', x, deskY, 0.98))
   spots.forEach((x, i) => {
     put(quiet, chair(seats[i][1], seats[i][2], seats[i][3]), 'hs-chair', x - 14, deskY + 88, 0.78)
     put(quiet, status(seats[i][0], pill), 'hs-status', x, deskY - 378)
   })
-  put(quiet, sign(214, '#7dff9b'), 'hs-sign', wide ? 575 : -268, wide ? 232 : 548, wide ? 0.86 : 0.88)
-  put(quiet, PLANT, 'hs-plant', wide ? -740 : -345, wide ? 880 : 1640, wide ? 0.95 : 1.35)
+  put(quiet, sign(214, '#7dff9b'), 'hs-sign', wide ? 575 * apart : -268, wide ? 232 : 548, wide ? 0.86 : 0.88)
+  put(quiet, PLANT, 'hs-plant', wide ? -740 * apart : -345, wide ? 880 : 1640, wide ? 0.95 : 1.35)
   if (!wide) put(quiet, CABINET, 'hs-cabinet', 345, 1640, 1.15)
-  else put(quiet, COOLER, 'hs-cooler', 738, 880, 0.95)
+  else put(quiet, COOLER, 'hs-cooler', 738 * apart, 880, 0.95)
   const [soloY, solo] = wide ? [872, 1.35] : [1640, 1.42]
   put(quiet, `<ellipse rx="130" ry="14" fill="#000" opacity=".3"/>${DANCER}`, 'hs-solo', 0, soloY, solo)
   const above = soloY - 462 * solo
@@ -248,7 +250,7 @@ export function run(container, { winner } = {}) {
     const party = layer('hs-party')
     cast.forEach(([art, x, y, scale, jump, kind], i) => {
       const name = `hs-party${i}`
-      put(party, art, name, x, y, scale)
+      put(party, art, name, x * apart, y, scale)
       const up = -jump * unit
       const squash = (turn, face) => ({ transform: `translateY(0) rotate(${turn}deg) scale(${1.14 * face}, .84)`, easing: 'cubic-bezier(.2,.7,.4,1)' })
       const high = (turn, face) => ({ transform: `translateY(${up}px) rotate(${turn}deg) scale(${0.94 * face}, 1.08)`, easing: 'cubic-bezier(.6,0,.8,.3)' })
@@ -258,7 +260,7 @@ export function run(container, { winner } = {}) {
       move(`.${name}`, [squash(tilt, 1), high(-tilt * 1.4, 1), squash(-tilt, other), high(tilt * 1.4, other), squash(tilt, 1)], { ms: BEAT * 2, repeat: beats, easing: 'linear' })
     })
     // The one who started it all is still at it.
-    put(party, DANCER, 'hs-star', wide ? 672 : 0, wide ? 540 : H - 10, 0.98)
+    put(party, DANCER, 'hs-star', wide ? 672 * apart : 0, wide ? 540 : H - 10, 0.98)
     dance(BEAT / 2, beats * 2)
     ;[0, 1, 2].forEach((i) => move(`.hs-drawer${i}`, [{ transform: 'none' }, { transform: `translateX(${i % 2 ? -46 : 46}px)` }], { ms: BEAT, repeat: beats, alternate: true, easing: 'ease-in-out' }))
     move('.hs-lid', [{ transform: 'rotate(0)' }, { transform: 'rotate(-32deg)' }], { ms: BEAT / 2, repeat: beats * 2, alternate: true })

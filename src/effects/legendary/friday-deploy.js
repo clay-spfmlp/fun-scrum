@@ -2,7 +2,7 @@
 // The team supplied the picture and the sound; both play as they are.
 import { fireworksBurst, screenShake } from '../primitives'
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playErrorChord, playFanfare, playSample, playTypewriter } from '../sound'
 
 const FIGURE = '/images/magic-word.webp'
@@ -73,11 +73,12 @@ export function run(container, { winner } = {}) {
   // A tall screen has room for a long name on two lines, which keeps it large.
   const words = name.split(/\s+/)
   const names = !wide && name.length > 12 && words.length > 1 ? [words.slice(0, -1).join(' '), words.at(-1)] : [name]
-  const W = wide ? 1600 : 860
+  const W = stageWidth()
   const H = (W * window.innerHeight) / window.innerWidth
   const desk = wide ? H - 112 : H - 262
   // The case, and the glass in it.
-  const box = wide ? { x: 236, y: 74, w: 1128, h: desk - 100 } : { x: 14, y: 190, w: 832, h: desk - 206 }
+  const caseW = Math.min(W - 472, 1500)
+  const box = wide ? { x: (W - caseW) / 2, y: 74, w: caseW, h: desk - 100 } : { x: 14, y: 190, w: 832, h: desk - 206 }
   const rim = wide ? 58 : 46
   const glass = { x: box.x + rim, y: box.y + rim - 6, w: box.w - rim * 2, h: box.h - rim * 2 - 16 }
   const [cx, cy] = [glass.x + glass.w / 2, glass.y + glass.h / 2]
@@ -107,8 +108,8 @@ export function run(container, { winner } = {}) {
   }
 
   const lamp = wide ? [150, 372, `M96 ${desk + 6} 42 560 128 330`] : [196, 66, 'M-30 170 60 20 170 34']
-  const beacon = wide ? 1120 : 500
-  const note = wide ? [1236, 26] : [658, 128]
+  const beacon = wide ? box.x + box.w - 244 : 500
+  const note = wide ? [box.x + box.w - 128, 26] : [658, 128]
   const cover = 'M-1700-1700H1700V1700H-1700Z'
 
   const { root, move } = scene(container, {
@@ -133,7 +134,7 @@ export function run(container, { winner } = {}) {
         <linearGradient id="magic-round"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".3" stop-color="#fff" stop-opacity=".35"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
       </defs>
       <path d="M-200-200H${W + 200}V${H + 200}H-200Z" fill="#0d1626"/>
-      ${times(wide ? 7 : 4, (i) => rack(-6 + i * 230 - (wide ? 0 : 20), desk, i))}
+      ${times(wide ? Math.ceil(W / 230) : 4, (i) => rack(-6 + i * 230 - (wide ? 0 : 20), desk, i))}
       <circle cx="${lamp[0] + 40}" cy="${lamp[1] + 70}" r="${wide ? 420 : 330}" fill="url(#magic-warm)"/>
       <path d="M-200 ${desk}H${W + 200}V${H + 200}H-200Z" fill="url(#magic-wood)"/><path d="M-200 ${desk}H${W + 200}v9H-200Z" fill="#c58d56"/>
       <path d="${lamp[2]}" fill="none" stroke="#e0a52c" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/>
@@ -147,7 +148,7 @@ export function run(container, { winner } = {}) {
       ${keyboard(cx, wide ? desk + 14 : desk + 62, wide ? 0.78 : 0.94)}
       ${
         wide
-          ? soda(1424, desk + 34, '#d62839') + cream(1540, desk + 46) + soda(226, desk + 60, '#2456b8') + wrapper(1290, desk + 62, '#e8a21c', '#ffd45e', -8) + wrapper(376, desk + 64, '#7b3fc4', '#b98bf0', 10)
+          ? soda(W - 176, desk + 34, '#d62839') + cream(W - 60, desk + 46) + soda(226, desk + 60, '#2456b8') + wrapper(W - 310, desk + 62, '#e8a21c', '#ffd45e', -8) + wrapper(376, desk + 64, '#7b3fc4', '#b98bf0', 10)
           : soda(74, desk + 66, '#d62839') + cream(784, desk + 74) + wrapper(150, desk + 214, '#e8a21c', '#ffd45e', -8) + wrapper(706, desk + 220, '#7b3fc4', '#b98bf0', 12)
       }
       <g transform="translate(${beacon} ${box.y + 4})"><g class="magic-alarm"><g class="magic-beams"><path d="M0-46 1500-330V230Z" fill="url(#magic-beam)"/><path d="M0-46 1500-330V230Z" fill="url(#magic-beam)" transform="rotate(180 0 -46)"/></g></g>

@@ -241,7 +241,8 @@ function blast(ctx, x, y, size, age, seed = 1) {
 export function run(container, { winner } = {}) {
   const name = (winner || 'PLAYER 1').toUpperCase()
   const tall = window.innerHeight > window.innerWidth
-  const W = tall ? 300 : 480
+  // Never under 270 tall, or a wide window would squash the score off the bottom.
+  const W = tall ? 300 : Math.max(480, Math.round((270 * window.innerWidth) / window.innerHeight))
   const H = Math.round((W * window.innerHeight) / window.innerWidth)
   const canvas = document.createElement('canvas')
   canvas.setAttribute('aria-hidden', 'true')

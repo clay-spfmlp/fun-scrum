@@ -408,6 +408,10 @@
 .wheel-fx-cinema img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .wheel-fx-cinema-back { object-fit: cover; filter: blur(28px) brightness(0.45); scale: 1.1; }
 .wheel-fx-cinema-front { object-fit: contain; }
+/* On a wide screen a clip fills it edge to edge, rather than leave blurred bars at the sides. */
+@media (min-aspect-ratio: 5/4) {
+  .wheel-fx-cinema-front { object-fit: cover; }
+}
 
 .wheel-fx-horizon { position: fixed; inset: 0; overflow: hidden; background: #000; pointer-events: none; z-index: 41; }
 .wheel-fx-horizon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }

@@ -101,6 +101,8 @@ function sunrise(container, name, width, height) {
     const line = add(free, '', text)
     line.style.fontSize = `${size}px`
     line.style.color = color
+    // The small print crosses the sun, so it brings some dark of its own.
+    if (at === 760) line.style.textShadow = '0 0 .12em #4a1243, 0 0 .3em #4a1243, 0 0 .6em #4a1243'
     line.animate([{ opacity: 0, transform: 'scale(1.7)' }, { opacity: 1, transform: 'scale(1)' }], {
       duration: prefersReducedMotion() ? 1 : 260,
       delay: BREAK + at,

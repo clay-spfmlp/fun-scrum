@@ -2,7 +2,7 @@
 // tracks, a spinning license plate with the winner's name, and the time circuits.
 import { flash, ringPulse, screenShake, starfield } from '../primitives'
 import { later, prefersReducedMotion } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playClink, playRiser, playRumble, playSample, playThump, playWhoosh, playZap } from '../sound'
 
 const CLIP = '/images/back-to-the-future.webp'
@@ -186,7 +186,7 @@ function burn(root, { W, H, horizon, wide }) {
 
 export function run(container, { winner } = {}) {
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth()
   const unit = window.innerWidth / W
   const H = window.innerHeight / unit
 
@@ -200,7 +200,7 @@ export function run(container, { winner } = {}) {
     const boxW = window.innerWidth
     const boxH = wide ? window.innerHeight : Math.min(window.innerHeight * 0.5, boxW)
     const top = wide ? 0 : window.innerHeight * 0.06
-    const shots = wide ? [[0, (boxW * 250) / (480 * boxH), 0.5]] : [[0, 0.7, 0.375], [600, 0.52, 0.6], [1500, 0.52, 0.57], [2300, 0.52, 0.52], [2990, 0.52, 0.52], [3000, 0.52, 0.73], [3450, 0.52, 0.66], [3600, 0.52, 0.5]]
+    const shots = wide ? [[0, Math.min(1, (boxW * 250) / (480 * boxH)), 0.5]] : [[0, 0.7, 0.375], [600, 0.52, 0.6], [1500, 0.52, 0.57], [2300, 0.52, 0.52], [2990, 0.52, 0.52], [3000, 0.52, 0.73], [3450, 0.52, 0.66], [3600, 0.52, 0.5]]
     root.insertAdjacentHTML('beforeend', `<img src="${CLIP}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(26px) brightness(.5);scale:1.15">
       <div style="position:absolute;left:0;top:${top}px;width:100%;height:${boxH}px;overflow:hidden"><img class="bf-clip" src="${CLIP}" alt="" style="position:absolute;left:0;top:0;width:${boxW}px;transform-origin:0 0"></div>`)
     const natural = (boxW * 250) / 480
