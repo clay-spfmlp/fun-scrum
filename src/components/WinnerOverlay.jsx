@@ -24,10 +24,10 @@ const HINT_DELAY_MS = 1200
 
 const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
 
-export function WinnerOverlay({ winner, names, celebration, breakdown, peek, onDismiss }) {
+export function WinnerOverlay({ winner, names, celebration, instant, breakdown, peek, onStart, onLater, onAway }) {
   const containerRef = useRef(null)
-  const nextButtonRef = useRef(null)
-  const [phase, setPhase] = useState('stage')
+  const startButtonRef = useRef(null)
+  const [phase, setPhase] = useState(instant ? 'card' : 'stage')
   const [hintShown, setHintShown] = useState(false)
 
   // Read by celebration.run() a beat after mount. Held in a ref rather than listed as an
@@ -39,7 +39,9 @@ export function WinnerOverlay({ winner, names, celebration, breakdown, peek, onD
     contextRef.current = { winner, names }
   })
 
+  // With `instant` there is no stage: quick mode, or a card restored by a refresh or undo.
   useEffect(() => {
+    if (instant) return undefined
     const previouslyFocused = document.activeElement
     // Nothing is focusable during the stage phase, so focus the dialog itself — otherwise
     // Escape and the skip keys wouldn't reach the handler.
@@ -49,8 +51,7 @@ export function WinnerOverlay({ winner, names, celebration, breakdown, peek, onD
     const hold = reduced ? REDUCED_STAGE_MS : celebrationDuration(celebration)
 
     later(() => {
-      // Celebrations get the winner and the roster as an optional second argument. Only
-      // End Credits uses it so far, to bill the real team as fictional characters.
+      // Celebrations get the winner and the roster as an optional second argument.
       if (containerRef.current) celebration.run(containerRef.current, contextRef.current)
     }, STAGE_FADE_MS)
 
@@ -63,11 +64,11 @@ export function WinnerOverlay({ winner, names, celebration, breakdown, peek, onD
       stopAll()
       if (previouslyFocused instanceof HTMLElement) previouslyFocused.focus()
     }
-  }, [celebration])
+  }, [celebration, instant])
 
-  // Move focus onto Next the moment the card exists.
+  // Move focus onto Start the moment the card exists.
   useEffect(() => {
-    if (phase === 'card') nextButtonRef.current?.focus()
+    if (phase === 'card') startButtonRef.current?.focus()
   }, [phase])
 
   // Cuts the animation short and jumps to the card. stopAll() kills the effect's timers,
@@ -82,9 +83,9 @@ export function WinnerOverlay({ winner, names, celebration, breakdown, peek, onD
   function handleKeyDown(event) {
     if (event.key === 'Escape') {
       event.preventDefault()
-      // During the animation Escape means "get on with it"; on the card it dismisses.
-      if (phase === 'stage') skipToCard()
-      else onDismiss()
+      // During the animation Escape means "get on with it". On the card it does nothing:
+      // the three buttons do different things, so there is no safe one to assume.
+      skipToCard()
       return
     }
 
@@ -168,7 +169,7 @@ export function WinnerOverlay({ winner, names, celebration, breakdown, peek, onD
                   ✅ {peek?.label ?? 'Category'} complete +{breakdown.clearBonus}
                 </li>
               )}
-              {breakdown.comboBonus > 0 && <li className="score-bonus-clear">🔥 Combo +{breakdown.comboBonus}</li>}
+              {breakdown.shareBonus > 0 && <li className="score-bonus-clear">🤝 Your share of it +{breakdown.shareBonus}</li>}
             </ul>
           )}
 
@@ -185,9 +186,18 @@ export function WinnerOverlay({ winner, names, celebration, breakdown, peek, onD
             </div>
           )}
 
-          <button className="next-button" onClick={onDismiss} ref={nextButtonRef}>
-            Next
+          <button className="next-button" onClick={onStart} ref={startButtonRef}>
+            Start turn
           </button>
+          <div className="winner-skips">
+            <button className="pill" onClick={onLater}>
+              Come back to me
+            </button>
+            <button className="pill" onClick={onAway}>
+              Not here
+            </button>
+          </div>
+          <p className="winner-skips-note">Skipped turns score no points.</p>
         </div>
       )}
     </div>

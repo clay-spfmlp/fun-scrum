@@ -1,12 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
-  activePickedIds,
   addNames,
   migrateNames,
   migratePickedIds,
   parseNameInput,
-  remainingNames,
-  removeEntry,
   renameEntry,
 } from '../src/roster'
 
@@ -41,36 +38,6 @@ describe('migratePickedIds', () => {
   it('leaves entries that are already ids alone', () => {
     const names = roster('Dan', 'Amy')
     expect(migratePickedIds(['id1'], names)).toEqual(['id1'])
-  })
-})
-
-describe('remainingNames', () => {
-  // The original bug: `picked` held names, so one spin eliminated every namesake.
-  it('only removes the specific person picked, not their namesakes', () => {
-    const names = roster('Dan', 'Dan', 'Amy')
-    const remaining = remainingNames(names, ['id0'])
-    expect(remaining.map((e) => e.id)).toEqual(['id1', 'id2'])
-  })
-
-  it('keeps someone in the round after they are renamed', () => {
-    const names = roster('Dan', 'Amy')
-    const { names: renamed } = renameEntry(names, 'id0', 'Daniel')
-    // id0 was picked; renaming must not resurrect them.
-    expect(remainingNames(renamed, ['id0']).map((e) => e.name)).toEqual(['Amy'])
-  })
-})
-
-describe('activePickedIds', () => {
-  // The original bug: deleting a picked name left a phantom, rendering "2 / 1 have gone".
-  it('drops picked ids whose entry has been deleted', () => {
-    const names = roster('Dan', 'Amy')
-    const trimmed = removeEntry(names, 'id1')
-    expect(activePickedIds(trimmed, ['id0', 'id1'])).toEqual(['id0'])
-  })
-
-  it('never reports more picked than there are names', () => {
-    const names = roster('Dan')
-    expect(activePickedIds(names, ['id0', 'id1', 'id2']).length).toBeLessThanOrEqual(names.length)
   })
 })
 

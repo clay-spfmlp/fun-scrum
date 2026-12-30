@@ -7,6 +7,8 @@
 }
 .wheel-fx-shake {
   animation: wheel-fx-shake-kf 0.08s linear infinite;
+  /* Bleed past the edges, or the page underneath shows as the stage moves. */
+  box-shadow: 0 0 0 80px var(--stage-bg, black);
 }
 
 @keyframes wheel-fx-flash-kf {
@@ -23,152 +25,6 @@
   animation-timing-function: ease-out;
 }
 
-@keyframes wheel-fx-particle-kf {
-  0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
-  100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.4); opacity: 0; }
-}
-.wheel-fx-particle {
-  position: fixed;
-  left: 50%;
-  top: 45%;
-  font-size: 42px;
-  pointer-events: none;
-  z-index: 41;
-  animation: wheel-fx-particle-kf 1.3s ease-out forwards;
-}
-
-.wheel-fx-gold-ring {
-  border-radius: 50%;
-  border-style: solid;
-  border-color: #ffd700;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85), rgba(255, 215, 0, 0) 55%);
-  box-shadow:
-    0 0 10px 2px rgba(255, 215, 0, 0.8),
-    inset 0 0 6px rgba(255, 255, 255, 0.6),
-    inset 0 0 3px rgba(120, 80, 0, 0.5);
-}
-
-.wheel-fx-tetris-board {
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  z-index: 41;
-  /* A real playfield: faint grid lines on a dark well, clipped to its own bounds so the
-     piece slides in from the top edge instead of flying in from off-screen. --cell is set
-     inline by tetrisClear so the grid matches the block size. */
-  overflow: hidden;
-  background:
-    repeating-linear-gradient(to right, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px var(--cell)),
-    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px var(--cell)),
-    rgba(6, 8, 20, 0.82);
-  border: 3px solid rgba(255, 255, 255, 0.3);
-  border-radius: 4px;
-  box-shadow:
-    0 20px 60px rgba(0, 0, 0, 0.6),
-    inset 0 0 24px rgba(0, 0, 0, 0.6);
-}
-.wheel-fx-tetris-cell {
-  position: absolute;
-  /* Classic bevel: lit from the top-left, shaded bottom-right. Square rather than rounded,
-     which is what makes it read as a Tetris block. */
-  border-radius: 2px;
-  box-shadow:
-    inset 2px 2px 0 rgba(255, 255, 255, 0.45),
-    inset -2px -2px 0 rgba(0, 0, 0, 0.4);
-}
-
-@keyframes wheel-fx-tetris-drop-kf {
-  0% { transform: translateY(var(--drop-distance)); }
-  72% { transform: translateY(0); }
-  84% { transform: translateY(-6px); }
-  100% { transform: translateY(0); }
-}
-.wheel-fx-tetris-piece {
-  position: absolute;
-  top: 0;
-  pointer-events: none;
-  animation-name: wheel-fx-tetris-drop-kf;
-  animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
-  animation-fill-mode: both;
-}
-.wheel-fx-tetris-piece-line {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  background: #00f0f0;
-  border-radius: 3px;
-  box-shadow:
-    inset 0 0 0 2px rgba(255, 255, 255, 0.45),
-    inset 0 0 6px rgba(0, 0, 0, 0.35);
-}
-
-@keyframes wheel-fx-tetris-flash-kf {
-  0%, 100% { filter: brightness(1); }
-  50% { filter: brightness(2.6); background: #ffffff; }
-}
-.wheel-fx-tetris-flash {
-  animation: wheel-fx-tetris-flash-kf 0.22s ease-in-out;
-}
-
-@keyframes wheel-fx-tetris-clear-kf {
-  0% { transform: scaleY(1); opacity: 1; }
-  100% { transform: scaleY(0.05); opacity: 0; }
-}
-.wheel-fx-tetris-cleared .wheel-fx-tetris-cell,
-.wheel-fx-tetris-cleared .wheel-fx-tetris-piece-line {
-  animation: wheel-fx-tetris-clear-kf 0.35s ease-in forwards;
-}
-
-@keyframes wheel-fx-rain-kf {
-  0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
-  100% { transform: translateY(110vh) rotate(360deg); opacity: 0.9; }
-}
-.wheel-fx-rain {
-  position: fixed;
-  top: 0;
-  pointer-events: none;
-  z-index: 41;
-  animation-name: wheel-fx-rain-kf;
-  animation-timing-function: ease-in;
-  animation-fill-mode: both;
-}
-
-@keyframes wheel-fx-matrix-kf {
-  0% { transform: translateY(-50vh); }
-  100% { transform: translateY(130vh); }
-}
-.wheel-fx-matrix-column {
-  position: fixed;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-family: 'Courier New', ui-monospace, monospace;
-  font-weight: 700;
-  line-height: 1.1;
-  pointer-events: none;
-  z-index: 41;
-  animation-name: wheel-fx-matrix-kf;
-  animation-timing-function: linear;
-  animation-fill-mode: both;
-}
-
-@keyframes wheel-fx-flyby-kf {
-  0% { left: -25%; }
-  100% { left: 120%; }
-}
-.wheel-fx-flyby {
-  position: fixed;
-  pointer-events: none;
-  z-index: 43;
-  image-rendering: pixelated;
-  animation-name: wheel-fx-flyby-kf;
-  animation-timing-function: linear;
-  animation-fill-mode: forwards;
-}
-
 @keyframes wheel-fx-ring-kf {
   0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.9; }
   100% { transform: translate(-50%, -50%) scale(5); opacity: 0; }
@@ -183,7 +39,8 @@
   border-radius: 50%;
   pointer-events: none;
   z-index: 40;
-  animation: wheel-fx-ring-kf 1.3s ease-out forwards;
+  /* both: a ring waiting out its delay is otherwise drawn full strength, off centre. */
+  animation: wheel-fx-ring-kf 1.3s ease-out both;
 }
 
 @keyframes wheel-fx-sweep-kf {
@@ -203,7 +60,7 @@
 
 @keyframes wheel-fx-pop-kf {
   0% { transform: translate(-50%, -50%) scale(0.2) rotate(-8deg); opacity: 0; }
-  25% { transform: translate(-50%, -50%) scale(1.4) rotate(4deg); opacity: 1; }
+  25% { transform: translate(-50%, -50%) scale(1.25) rotate(4deg); opacity: 1; }
   35% { transform: translate(-50%, -50%) scale(1.1) rotate(0deg); opacity: 1; }
   80% { transform: translate(-50%, -50%) scale(1.1) rotate(0deg); opacity: 1; }
   100% { transform: translate(-50%, -50%) scale(1.1) rotate(0deg); opacity: 0; }
@@ -212,7 +69,8 @@
   position: fixed;
   left: 50%;
   top: 30%;
-  width: 92vw;
+  /* The pop peaks at 1.25 times this, which is then the full width of the screen. */
+  width: 80vw;
   /* Was 640px, which wrapped any phrase longer than about a dozen characters at full
      size. textPop measures this box and scales its font down to fit, so a wider cap just
      means short shouts get to stay big. */
@@ -230,32 +88,6 @@
   text-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
   animation-name: wheel-fx-pop-kf;
   animation-timing-function: ease-out;
-  animation-fill-mode: forwards;
-}
-
-@keyframes wheel-fx-spotlight-kf {
-  0% { transform: scale(0.3); opacity: 0; }
-  15% { opacity: 1; }
-  55% { transform: scale(9); opacity: 1; }
-  100% { transform: scale(16); opacity: 0; }
-}
-.wheel-fx-spotlight {
-  position: fixed;
-  left: 50%;
-  top: 42%;
-  width: 40px;
-  height: 40px;
-  margin-left: -20px;
-  margin-top: -20px;
-  border-radius: 50%;
-  background: transparent;
-  box-shadow:
-    0 0 40px 14px rgba(255, 235, 160, 0.55),
-    0 0 0 9999px rgba(0, 0, 0, 0.82);
-  pointer-events: none;
-  z-index: 39;
-  animation-name: wheel-fx-spotlight-kf;
-  animation-timing-function: cubic-bezier(0.22, 0.9, 0.32, 1);
   animation-fill-mode: forwards;
 }
 
@@ -278,197 +110,14 @@
      does nothing for opaque images either, so there was nothing to trade away.
      `filter: drop-shadow` is still used elsewhere (sprites, trail flyers) because that one
      follows the alpha shape and can't produce a halo. */
-  animation: wheel-fx-image-pop-kf 2.8s ease-out forwards;
-}
-
-@keyframes wheel-fx-drop-kf {
-  0% { transform: translate(-50%, -70vh) rotate(-14deg); }
-  100% { transform: translate(-50%, 0) rotate(8deg); }
-}
-.wheel-fx-drop {
-  position: fixed;
-  left: 50%;
-  pointer-events: none;
-  z-index: 44;
-  animation-name: wheel-fx-drop-kf;
-  animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
-  animation-fill-mode: forwards;
-}
-
-@keyframes wheel-fx-drop-impact-kf {
-  0% { transform: translate(-50%, 0) scale(1.5, 0.55) rotate(0deg); }
-  35% { transform: translate(-50%, -10%) scale(0.85, 1.15) rotate(-6deg); }
-  65% { transform: translate(-50%, 3%) scale(1.08, 0.94) rotate(3deg); }
-  100% { transform: translate(-50%, 0) scale(1, 1) rotate(0deg); }
-}
-.wheel-fx-drop-impact {
-  animation: wheel-fx-drop-impact-kf 0.6s ease-out forwards;
-}
-
-/* typeText — terminal typing, with a cursor that blinks on its own. */
-@keyframes wheel-fx-type-cursor-kf {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
-}
-.wheel-fx-type {
-  position: fixed;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 92vw;
-  max-width: 680px;
-  font-family: 'Courier New', ui-monospace, monospace;
-  font-size: clamp(16px, 3.6vw, 34px);
-  font-weight: 700;
-  line-height: 1.4;
-  text-align: left;
-  white-space: pre-wrap;
-  overflow-wrap: break-word;
-  pointer-events: none;
-  z-index: 45;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
-}
-.wheel-fx-type-cursor {
-  animation: wheel-fx-type-cursor-kf 0.8s step-end infinite;
-}
-
-/* creditsRoll — the vertical crawl at the end of a film. Set in a serif, which is most of
-   what makes it read as credits rather than as UI text. */
-@keyframes wheel-fx-credits-kf {
-  0% { transform: translate(-50%, 100vh); }
-  100% { transform: translate(-50%, -100%); }
-}
-.wheel-fx-credits {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 44;
-}
-.wheel-fx-credits-roll {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: min(680px, 90vw);
-  font-family: Georgia, 'Times New Roman', serif;
-  text-align: center;
-  line-height: 1.35;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
-  animation-name: wheel-fx-credits-kf;
-  animation-timing-function: linear;
-  animation-fill-mode: both;
-}
-/* Must stay after .wheel-fx-credits-roll — it replaces the travelling transform. */
-.wheel-fx-credits-still {
-  animation: none;
-  top: 50%;
-  transform: translate(-50%, -50%);
-}
-.wheel-fx-credits-block {
-  margin-bottom: 1.4em;
-}
-.wheel-fx-credits-role {
-  font-size: 0.6em;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  opacity: 0.6;
-}
-.wheel-fx-credits-name {
-  font-size: 1.15em;
-  letter-spacing: 1px;
-}
-
-/* eatPath — a sprite crossing the screen clearing a line of dots as it goes. */
-@keyframes wheel-fx-eat-kf {
-  0% { left: -20%; }
-  100% { left: 115%; }
-}
-.wheel-fx-eat {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 43;
-}
-.wheel-fx-eat-dot {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  line-height: 1;
-  text-shadow: 0 0 10px currentColor;
-  transition: opacity 120ms linear, transform 120ms linear;
-}
-.wheel-fx-eat-dot-gone {
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.2);
-}
-.wheel-fx-eat-flyer {
-  position: absolute;
-  transform: translateY(-50%);
-  line-height: 1;
-  animation-name: wheel-fx-eat-kf;
-  animation-timing-function: linear;
-  animation-fill-mode: forwards;
-}
-/* Must stay after .wheel-fx-eat-flyer — it replaces the travelling transform. */
-.wheel-fx-eat-flyer-still {
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-
-/* pixelSprite — 8-bit sprite made of cells, each popping in on a stagger. */
-@keyframes wheel-fx-sprite-kf {
-  0%, 82% { opacity: 1; }
-  100% { opacity: 0; }
-}
-@keyframes wheel-fx-sprite-px-kf {
-  0% { opacity: 0; transform: scale(0.2); }
-  100% { opacity: 1; transform: scale(1); }
-}
-.wheel-fx-sprite {
-  position: fixed;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  z-index: 41;
-  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.5));
-  animation-name: wheel-fx-sprite-kf;
-  animation-timing-function: linear;
-  animation-fill-mode: forwards;
-}
-.wheel-fx-sprite-px {
-  position: absolute;
-  animation: wheel-fx-sprite-px-kf 180ms ease-out both;
-}
-
-/* progressBar — width is driven from JS, so only the transition lives here. */
-.wheel-fx-bar {
-  position: fixed;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: min(520px, 84vw);
-  pointer-events: none;
-  z-index: 44;
-}
-.wheel-fx-bar-label {
-  margin-bottom: 8px;
-  font-family: 'Courier New', ui-monospace, monospace;
-  font-size: clamp(14px, 3vw, 22px);
-  font-weight: 700;
-  color: #eaeaf2;
-  text-align: center;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
-}
-.wheel-fx-bar-track {
-  height: 22px;
-  border: 2px solid rgba(255, 255, 255, 0.5);
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.45);
-  overflow: hidden;
-}
-.wheel-fx-bar-fill {
-  height: 100%;
-  width: 0;
-  border-radius: 999px;
-  transition-property: width;
-  transition-timing-function: linear;
+  /* Tall pictures are held to the screen, with room left for a caption underneath. */
+  max-width: 90vw;
+  max-height: 64vh;
+  object-fit: contain;
+  /* --pop-ms is set by popImage. The motion classes below add a second animation on the
+     separate rotate/translate properties, so it doesn't fight this one for transform. */
+  --pop: wheel-fx-image-pop-kf var(--pop-ms, 2.8s) ease-out forwards;
+  animation: var(--pop);
 }
 
 /* starfield — streaks rushing outward, elongating as they go. */
@@ -613,3 +262,171 @@
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
 }
+
+@keyframes wheel-fx-appear-kf {
+  0%, 100% { opacity: 0; }
+  12%, 82% { opacity: 1; }
+}
+
+/* lasers */
+@keyframes wheel-fx-laser-kf {
+  from { rotate: var(--from); }
+  to { rotate: var(--to); }
+}
+.wheel-fx-lasers {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 41;
+  animation: wheel-fx-appear-kf linear both;
+}
+.wheel-fx-laser {
+  position: absolute;
+  top: -10px;
+  width: 5px;
+  height: 160vmax;
+  border-radius: 5px;
+  background: linear-gradient(#fff, currentColor 12%, transparent 92%);
+  box-shadow: 0 0 18px 3px currentColor;
+  transform-origin: top center;
+  rotate: var(--from);
+  animation: wheel-fx-laser-kf ease-in-out infinite alternate;
+}
+
+/* toast */
+@keyframes wheel-fx-toast-kf {
+  0% { transform: translate(-50%, 60vh); width: 5.2em; }
+  14%, 20% { transform: translate(-50%, -50%); width: 5.2em; }
+  34%, 86% { transform: translate(-50%, -50%); width: min(21em, 92vw); opacity: 1; }
+  100% { transform: translate(-50%, -50%); width: min(21em, 92vw); opacity: 0; }
+}
+.wheel-fx-toast {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  box-sizing: border-box;
+  padding: 0.6em;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #22262e;
+  color: #fff;
+  font-size: clamp(16px, 2.6vw, 38px);
+  text-align: left;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 45;
+  animation: wheel-fx-toast-kf ease-out both;
+}
+.wheel-fx-toast-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2em;
+  height: 2em;
+  border-radius: 50%;
+  background: #107c10;
+  font-size: 2em;
+  line-height: 1;
+}
+.wheel-fx-toast strong,
+.wheel-fx-toast strong + span {
+  display: block;
+  line-height: 1.35;
+}
+.wheel-fx-toast strong + span {
+  color: #c9ced8;
+  font-size: 0.8em;
+}
+
+/* stonks */
+
+/* crowdWave */
+
+/* portals */
+
+/* glitchText */
+
+/* scenes.js */
+.wheel-fx-scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 42;
+}
+.wheel-fx-scene svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.wheel-fx-scene text { fill: #fff; font-family: inherit; font-weight: 900; }
+.wheel-fx-scene text.small { font-size: 44px; font-weight: 700; letter-spacing: 4px; }
+.wheel-fx-scene text.name { fill: #ffd166; }
+.wheel-fx-scene text.shout { fill: #ffd166; stroke: #2a0a12; stroke-width: 14px; paint-order: stroke; }
+.wheel-fx-scene text.finish { fill: #ff2e2e; }
+.wheel-fx-scene text.pass { fill: #f2f9ff; stroke: #1b3f7a; }
+/* Only moving parts get an origin: it would also shift any group placed with a transform
+   attribute. */
+.wheel-fx-scene :is(.glint, .hit, .finish, .win, .brick, .glow, .wave, .pass, .loom, .eyes, .granted, .champ, .out, .shadow, .puff, .dropped, .spoon, .pill, .button, .cleared, .wow, .note) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.wheel-fx-scene :is(.flame, .wobble, .tilt) { transform-box: fill-box; transform-origin: 50% 100%; }
+.wheel-fx-scene :is(.foe-health, .span) { transform-box: fill-box; transform-origin: 0 50%; }
+.wheel-fx-scene .fish { transform-origin: 800px 716px; }
+.wheel-fx-scene .beat { transform-origin: 800px 700px; }
+.wheel-fx-scene .board { transform-origin: 215px 120px; }
+.wheel-fx-scene text.mono { fill: #39ff14; font-family: 'Courier New', ui-monospace, monospace; }
+.wheel-fx-scene .camera { transform-origin: 462px 540px; }
+.wheel-fx-scene .rays { transform-origin: 800px 420px; }
+.wheel-fx-scene .photo { transform-origin: 800px 330px; }
+
+.wheel-fx-fireworks {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 42;
+}
+
+@keyframes wheel-fx-cinema-kf {
+  0% { opacity: 0; scale: 1.08; }
+  6% { opacity: 1; }
+  94% { opacity: 1; }
+  100% { opacity: 0; scale: 1; }
+}
+.wheel-fx-cinema {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  pointer-events: none;
+  z-index: 41;
+  animation: wheel-fx-cinema-kf linear both;
+}
+.wheel-fx-cinema img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wheel-fx-cinema-back { object-fit: cover; filter: blur(28px) brightness(0.45); scale: 1.1; }
+.wheel-fx-cinema-front { object-fit: contain; }
+/* On a wide screen a clip fills it edge to edge, rather than leave blurred bars at the sides. */
+@media (min-aspect-ratio: 5/4) {
+  .wheel-fx-cinema-front { object-fit: cover; }
+}
+
+.wheel-fx-horizon { position: fixed; inset: 0; overflow: hidden; background: #000; pointer-events: none; z-index: 41; }
+.wheel-fx-horizon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.wheel-fx-horizon span { position: absolute; left: 50%; top: 50%; font-size: 9vmin; font-weight: 900; white-space: nowrap; }
+.wheel-fx-horizon .wheel-fx-horizon-note { padding: 0.5em 0.7em; background: #ffe066; color: #2a2200; font-size: 3.6vmin; }
+
+.wheel-fx-wall {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #f72585, #3a0ca3 55%, #10002b);
+  pointer-events: none;
+  z-index: 41;
+}
+.wheel-fx-wall img { position: relative; flex: none; height: 82vh; margin: 0 -3.5vh; border: 0.8vh solid #fff; border-radius: 1.6vh; }

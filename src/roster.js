@@ -31,18 +31,6 @@ export function migratePickedIds(stored, names) {
   return stored.map((entry) => idByName.get(entry) ?? entry)
 }
 
-// Picked ids whose name still exists. Derived on every render rather than trusted
-// from storage, so deleting a name can never desync the round counter.
-export function activePickedIds(names, pickedIds) {
-  const ids = new Set(names.map((entry) => entry.id))
-  return pickedIds.filter((id) => ids.has(id))
-}
-
-export function remainingNames(names, pickedIds) {
-  const picked = new Set(activePickedIds(names, pickedIds))
-  return names.filter((entry) => !picked.has(entry.id))
-}
-
 // Accepts a pasted roster as well as a single name: splits on newlines and commas so
 // a team list can go in at once instead of one name at a time.
 export function parseNameInput(raw) {

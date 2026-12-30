@@ -5,10 +5,12 @@
 // Sampled meme clips go through playSample(). Both paths respect the mute flag and
 // register themselves for teardown, so dismissing the overlay silences everything.
 
+import { gainFor, measureGain } from './loudness'
 import { later, onStop } from './runtime'
 
 let audioCtx = null
 let masterBus = null
+let output = null
 let muted = false
 
 // Every currently-playing source, so teardown can stop mid-clip.
@@ -61,6 +63,27 @@ function getContext() {
   return audioCtx
 }
 
+// The last stop before the speakers: a limiter, so a clip that is turned up and a horn
+// blast landing together don't add up to distortion.
+function getOutput() {
+  if (!output) {
+    const ctx = getContext()
+    const limiter = ctx.createDynamicsCompressor()
+    limiter.threshold.value = -6
+    limiter.knee.value = 0
+    limiter.ratio.value = 20
+    limiter.attack.value = 0.001
+    limiter.release.value = 0.1
+    // The browser adds make-up gain to a compressor, which would undo part of the limiting.
+    const trim = ctx.createGain()
+    trim.gain.value = 0.7
+    limiter.connect(trim)
+    trim.connect(ctx.destination)
+    output = limiter
+  }
+  return output
+}
+
 // A compressor + master gain so we can push individual sounds louder for a
 // bigger, punchier feel without the mix clipping when several tones overlap.
 function getMasterBus() {
@@ -72,11 +95,13 @@ function getMasterBus() {
     const masterGain = ctx.createGain()
     masterGain.gain.value = 1.6
     compressor.connect(masterGain)
-    masterGain.connect(ctx.destination)
+    masterGain.connect(getOutput())
     masterBus = compressor
   }
   return masterBus
 }
+
+const FADE_MS = 300
 
 function playTone({ frequency = 440, duration = 0.15, startTime = 0, type = 'sine', gain = 0.2 }) {
   if (muted) return
@@ -154,21 +179,6 @@ export function playFanfare() {
   notes.forEach((freq, i) => playTone({ frequency: freq, duration: 0.22, startTime: i * 0.15, type: 'square', gain: 0.35 }))
 }
 
-// Hits crescendo in gain and brighten in tone across the build, rather than staying
-// flat, so the anticipation actually ramps toward the payoff.
-export function playDrumroll(duration = 1) {
-  const hits = Math.floor(duration / 0.07)
-  for (let i = 0; i < hits; i++) {
-    const progress = i / Math.max(1, hits - 1)
-    playNoiseBurst({
-      duration: 0.05,
-      startTime: i * 0.07,
-      gain: 0.14 + progress * 0.28,
-      filterFrequency: 180 + progress * 70,
-    })
-  }
-}
-
 export function playRisingSweep() {
   playSweep({ startFrequency: 150, endFrequency: 1200, duration: 0.6, type: 'sawtooth', gain: 0.3 })
 }
@@ -182,9 +192,14 @@ export function playPop() {
   playSweep({ startFrequency: 600, endFrequency: 1200, duration: 0.12, startTime: 0.02, gain: 0.35 })
 }
 
+// One shot from a small spaceship. Quiet, because they come in dozens.
+export function playPew() {
+  playSweep({ startFrequency: 1500, endFrequency: 260, duration: 0.11, type: 'square', gain: 0.09 })
+}
+
 // A sustained blast from two slightly detuned sawtooths (the "double reed" beat of a
 // real air horn) plus a thin hiss of air noise underneath.
-function playHornBlast({ startTime = 0, duration = 0.45, frequency = 233, gain = 0.42 }) {
+function playHornBlast({ startTime = 0, duration = 0.45, frequency = 233, gain = 0.3 }) {
   if (muted) return
   const ctx = getContext()
   const now = ctx.currentTime + startTime
@@ -264,19 +279,31 @@ export function playBeepBoop() {
 // pauses the clip a millisecond or two after it starts, so it looks like the file is
 // silent or missing. registry.test.js guards against that.
 //
+// Clips are levelled against each other (see loudness.js); `volume` is relative to that.
+// `start` (seconds) skips into the clip, for one whose good part isn't at the beginning.
 // fromEnd (seconds) seeks to (duration - fromEnd) once metadata loads — plays just the tail of a clip.
-export function playSample(url, { volume = 1, maxDuration, fromEnd } = {}) {
+export function playSample(url, { volume = 1, maxDuration, start = 0, fromEnd } = {}) {
   if (muted) return
   const audio = new Audio(url)
-  audio.volume = volume
   activeSamples.add(audio)
   audio.addEventListener('ended', () => activeSamples.delete(audio))
 
-  if (fromEnd) {
+  // Through Web Audio rather than audio.volume, which can only turn a clip down.
+  const ctx = getContext()
+  const level = ctx.createGain()
+  const known = gainFor(url)
+  // Quiet until it has been measured, which takes a moment the first time only.
+  level.gain.value = volume * (known ?? 0.4)
+  if (!known) measureGain(url, ctx).then((gain) => level.gain.setTargetAtTime(volume * gain, ctx.currentTime, 0.03))
+  ctx.createMediaElementSource(audio).connect(level)
+  // Straight to the output: clips are mastered already and don't need the synth bus's squeeze.
+  level.connect(getOutput())
+
+  if (start || fromEnd) {
     audio.addEventListener('loadedmetadata', () => {
       // Guard against teardown landing between construction and metadata arriving.
       if (!activeSamples.has(audio)) return
-      audio.currentTime = Math.max(0, audio.duration - fromEnd)
+      audio.currentTime = fromEnd ? Math.max(0, audio.duration - fromEnd) : start
       audio.play().catch(() => {})
     })
   } else {
@@ -284,12 +311,40 @@ export function playSample(url, { volume = 1, maxDuration, fromEnd } = {}) {
   }
 
   if (maxDuration) {
+    // Fade the last moment, so a clip cut mid-phrase doesn't end in a click.
+    later(() => level.gain.setTargetAtTime(0, ctx.currentTime, FADE_MS / 4000), Math.max(0, maxDuration - FADE_MS))
     later(() => {
       audio.pause()
       activeSamples.delete(audio)
     }, maxDuration)
   }
   return audio
+}
+
+// Toy-shop squeak: a squeeze up, then a longer wheeze back down.
+export function playSqueak() {
+  ;[0, 0.42].forEach((startTime) => {
+    playSweep({ startFrequency: 520, endFrequency: 1500, duration: 0.12, startTime, type: 'square', gain: 0.22 })
+    playSweep({ startFrequency: 1400, endFrequency: 380, duration: 0.24, startTime: startTime + 0.13, type: 'square', gain: 0.2 })
+  })
+}
+
+// Two glasses meeting.
+export function playClink() {
+  ;[2093, 3136, 4699].forEach((frequency, i) =>
+    playTone({ frequency, duration: 0.9 - i * 0.2, startTime: i * 0.012, type: 'sine', gain: 0.16 }),
+  )
+}
+
+// "Dun dun DUNNN" — the soap-opera reveal.
+export function playDunDunDun() {
+  const hit = (root, startTime, duration) =>
+    [1, 1.189, 1.414].forEach((ratio) =>
+      playTone({ frequency: root * ratio, duration, startTime, type: 'sawtooth', gain: 0.24 }),
+    )
+  hit(146.83, 0, 0.3)
+  hit(138.59, 0.34, 0.3)
+  hit(110, 0.72, 1.3)
 }
 
 // Tetris-style line-clear ascending run.
@@ -310,43 +365,6 @@ export function playSadTrombone() {
   const notes = [329.63, 311.13, 293.66]
   notes.forEach((freq, i) => playTone({ frequency: freq, duration: 0.28, startTime: i * 0.3, type: 'sawtooth', gain: 0.35 }))
   playSweep({ startFrequency: 277.18, endFrequency: 210, duration: 0.9, startTime: 0.9, type: 'sawtooth', gain: 0.38 })
-}
-
-// A low, vibrato-wobbled drone — the idle hum a lightsaber sits underneath a clash.
-export function playLightsaberHum(duration = 1) {
-  if (muted) return
-  const ctx = getContext()
-  const now = ctx.currentTime
-  const osc = ctx.createOscillator()
-  const lfo = ctx.createOscillator()
-  const lfoGain = ctx.createGain()
-  const gainNode = ctx.createGain()
-  osc.type = 'sawtooth'
-  osc.frequency.value = 90
-  lfo.frequency.value = 6
-  lfoGain.gain.value = 6
-  lfo.connect(lfoGain)
-  lfoGain.connect(osc.frequency)
-  gainNode.gain.setValueAtTime(0, now)
-  gainNode.gain.linearRampToValueAtTime(0.2, now + 0.06)
-  gainNode.gain.setValueAtTime(0.2, Math.max(now + 0.06, now + duration - 0.2))
-  gainNode.gain.exponentialRampToValueAtTime(0.001, now + duration)
-  osc.connect(gainNode)
-  gainNode.connect(getMasterBus())
-  lfo.start(now)
-  osc.start(now)
-  osc.stop(now + duration + 0.02)
-  lfo.stop(now + duration + 0.02)
-  track(osc)
-  track(lfo)
-}
-
-// A sharp metallic clash — bright filtered noise plus a couple of ringing high
-// tones — for the instant two blades meet.
-export function playLightsaberClash() {
-  playNoiseBurst({ duration: 0.12, gain: 0.35, filterFrequency: 4200 })
-  playTone({ frequency: 2200, duration: 0.18, type: 'sawtooth', gain: 0.22 })
-  playTone({ frequency: 1400, duration: 0.22, startTime: 0.02, type: 'sawtooth', gain: 0.18 })
 }
 
 // A rising sweep into a bright bell hit — the "ta-da" moment of a spotlight landing.

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { CELEBRATIONS } from '../effects/registry'
 import { categoryProgress, leaderboard } from '../scoring'
-import { CATEGORIES, TIER_IDS, TIERS } from '../tiers'
+import { CATEGORIES, CATEGORY_SHARE, ON_TIME_BONUS, TIER_IDS, TIERS } from '../tiers'
+import { Standings } from './Recap'
 
 // Celebrations for one category, rarest first, so every column of the board reads the
 // same way top to bottom: the Legendary is always the top cell.
@@ -11,7 +12,7 @@ function columnFor(categoryId) {
 
 const COLUMNS = CATEGORIES.map((category) => ({ ...category, cells: columnFor(category.id) }))
 
-export function ScoreBoard({ names, sprint, onNewSprint }) {
+export function ScoreBoard({ names, sprint, onNewSprint, onRecap }) {
   const [confirming, setConfirming] = useState(false)
 
   const standings = leaderboard(names, sprint)
@@ -33,21 +34,13 @@ export function ScoreBoard({ names, sprint, onNewSprint }) {
       {standings.length === 0 ? (
         <p className="scoreboard-empty">Add some names and spin to start scoring.</p>
       ) : (
-        <ol className="leaderboard">
-          {standings.map((entry, i) => (
-            <li key={entry.id} className={i === 0 && entry.points > 0 ? 'leaderboard-leader' : undefined}>
-              <span className="leaderboard-rank">{i + 1}</span>
-              <span className="leaderboard-name">{entry.name}</span>
-              {entry.finishes > 0 && (
-                <span className="leaderboard-finishes" title={`${entry.finishes} category clears`}>
-                  {'★'.repeat(entry.finishes)}
-                </span>
-              )}
-              <span className="leaderboard-points">{entry.points}</span>
-            </li>
-          ))}
-        </ol>
+        <Standings entries={standings} />
       )}
+
+      <p className="scoreboard-rules">
+        Finish on time for +{ON_TIME_BONUS}. When a category is completed, everyone gets +{CATEGORY_SHARE} for each
+        celebration they found in it.
+      </p>
 
       <div className="board">
         {COLUMNS.map((column) => {
@@ -88,25 +81,24 @@ export function ScoreBoard({ names, sprint, onNewSprint }) {
       {confirming ? (
         <div className="scoreboard-confirm" role="alertdialog" aria-labelledby="new-sprint-warning">
           <p id="new-sprint-warning">
-            Reset all scores and clear the board? The finished sprint is archived to the hall of fame.
+            Finish this sprint? Scores and the board start again from zero, and the results are saved in the recap.
           </p>
           <button className="scoreboard-confirm-yes" onClick={confirmNewSprint}>
             Yes, start a new sprint
           </button>
-          <button className="new-round-button" onClick={() => setConfirming(false)}>
+          <button className="pill" onClick={() => setConfirming(false)}>
             Cancel
           </button>
         </div>
       ) : (
         <div className="scoreboard-actions">
-          <button className="new-round-button" onClick={() => setConfirming(true)}>
+          <button className="pill" onClick={() => setConfirming(true)}>
             New Sprint
           </button>
           {sprint.hallOfFame.length > 0 && (
-            <span className="scoreboard-history">
-              {sprint.hallOfFame.length} sprint{sprint.hallOfFame.length === 1 ? '' : 's'} archived · last won by{' '}
-              {sprint.hallOfFame.at(-1).winner ?? '—'}
-            </span>
+            <button className="pill" onClick={onRecap}>
+              Past sprints ({sprint.hallOfFame.length})
+            </button>
           )}
         </div>
       )}

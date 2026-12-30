@@ -34,18 +34,20 @@ export const TIER_SLOTS = { common: 3, uncommon: 3, rare: 2, epic: 1, legendary:
 
 export const CATEGORY_SIZE = Object.values(TIER_SLOTS).reduce((sum, n) => sum + n, 0)
 
-// Because every category has the identical tier spread, clearing any one of them is
-// equally hard — so the bonus is flat rather than tuned per category.
-export const CATEGORY_CLEAR_BONUS = 25
+// Finishing a category is a team effort, so the bonus is shared: everyone gets this much
+// for each celebration they found in it, and whoever lands the last one gets a little
+// extra. It used to be 25 points to the last person alone, which usually decided the sprint.
+export const CATEGORY_SHARE = 2
+export const CATEGORY_CLEAR_BONUS = 5
+
+// For finishing your update inside the time limit. The one thing on the board that isn't
+// luck, so it is worth more than a typical spin.
+export const ON_TIME_BONUS = 5
 
 // Awarded for landing a celebration nobody has hit yet this sprint. Small on purpose:
 // spread across all 100 it's worth more than any single clear bonus, which is what makes
 // showing up every day matter more than one lucky spin.
 export const FIRST_DISCOVERY_BONUS = 1
-
-// Escalating reward for a person finishing more than one category in a sprint. Index 0
-// is their second finish, index 1 their third, and it tops out there.
-export const COMBO_BONUSES = [25, 50]
 
 export const CATEGORIES = [
   { id: 'party', label: 'Party & Pyro' },
@@ -68,7 +70,7 @@ export function tierOf(celebration) {
 
 // How long a celebration actually holds the screen. The winner card waits for this before
 // appearing, so it has to reflect reality rather than intent: `duration` is declared on the
-// ~30 celebrations whose cascades outlast their tier's budget (Grand Finale runs 6.4s
+// ~30 celebrations whose cascades outlast their tier's budget (We Have Liftoff runs 7.6s
 // against a 5s nominal), and everything else falls back to the tier figure.
 export function celebrationDuration(celebration) {
   return celebration?.duration ?? TIERS[celebration?.tier]?.duration ?? 2000
