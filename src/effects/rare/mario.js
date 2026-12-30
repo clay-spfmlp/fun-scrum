@@ -1,6 +1,6 @@
 // 1-UP: a run through a classic platform level, then the screen that counts the lives.
 import { later } from '../runtime'
-import { scene } from '../scenes'
+import { scene, stageWidth } from '../scenes'
 import { playArpeggio, playCoin, playSample, playThump } from '../sound'
 
 export const duration = 4700
@@ -65,11 +65,15 @@ export function run(container, { winner } = {}) {
   const name = (winner ?? 'Player 1').toUpperCase()
   // The stage takes the shape of the window: x 0 is the middle, y 0 is the ground.
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth()
   const H = (W * window.innerHeight) / window.innerWidth
   const top = -H * 0.8
   const middle = top + H / 2
-  const reach = W / 2 + SPEED * duration + 400
+  // A wide screen stands further back, to show a good stretch of the level. The words don't shrink
+  // with it. `span` and `sky` are how wide the level is, and how high, in its own units.
+  const zoom = wide ? 0.58 : 1
+  const [span, sky] = [W / zoom, top / zoom]
+  const reach = span / 2 + SPEED * duration + 400
   const hitX = SPEED * BUMP
   const every = (n, draw) => Array.from({ length: n }, (_, i) => draw(i)).join('')
   const hud = wide ? 74 : 50
@@ -79,14 +83,15 @@ export function run(container, { winner } = {}) {
     background: stage,
     svg: `
       <defs><pattern id="m1up-ground" width="112" height="112" patternUnits="userSpaceOnUse"><path d="M0 0H112V112H0Z" fill="#1b1b1b"/><path d="M7 7H105V105H7Z" fill="#c8602a"/><path d="M7 7H105V21H21V105H7Z" fill="#f7b98a"/><path d="M91 28H105V105H28V91H91Z" fill="#8a3a12"/></pattern></defs>
+      <g transform="scale(${zoom})">
       <g shape-rendering="crispEdges">
-        <path d="M${-W} ${top}H${W}V20H${-W}Z" fill="#6ba4ff"/>
-        <g class="m1up-far">${every(8, (i) => puffs(-W / 2 + i * 430, Math.round(top * (0.56 + (i % 3) * 0.1)), '#fff'))}</g>
-        <g class="m1up-mid">${every(8, (i) => hill(-W / 2 + 120 + i * 470, i % 2 ? 176 : 288, i % 2 ? '#5fd35a' : '#2fb344', i % 2 ? '#2fb344' : '#0d7a2b'))}</g>
+        <path d="M${-span} ${sky}H${span}V20H${-span}Z" fill="#6ba4ff"/>
+        <g class="m1up-far">${every(Math.ceil(span / 430) + 2, (i) => puffs(-span / 2 + i * 430, Math.round(sky * (0.56 + ((i * 2) % 5) * 0.07)), '#fff'))}</g>
+        <g class="m1up-mid">${every(Math.ceil(span / 470) + 4, (i) => hill(-span / 2 + 120 + i * 470, i % 2 ? 176 : 288, i % 2 ? '#5fd35a' : '#2fb344', i % 2 ? '#2fb344' : '#0d7a2b'))}</g>
         <g class="m1up-near">
-          ${every(7, (i) => puffs(-W / 2 + 200 + i * 760, 0, '#5fd35a'))}
-          ${pipe(-W / 2 + 60, 200)}${pipe(hitX + 620, 250)}${pipe(hitX + 1250, 180)}
-          <path d="M${-W} 0H${reach}V${Math.ceil(H / 112) * 112}H${-W}Z" fill="url(#m1up-ground)"/>
+          ${every(Math.ceil((span / 2 + reach) / 760), (i) => puffs(-span / 2 + 200 + i * 760, 0, '#5fd35a'))}
+          ${pipe(-W / 2 + 60, 200)}${wide ? pipe(-span / 2 + 90, 280) + pipe(hitX + 1900, 280) + pipe(hitX + 2450, 200) : ''}${pipe(hitX + 620, 250)}${pipe(hitX + 1250, 180)}
+          <path d="M${-span} 0H${reach}V${Math.ceil(H / zoom / 112) * 112}H${-span}Z" fill="url(#m1up-ground)"/>
           ${every(COINS, (i) => `<g class="m1up-coin${i}"><g transform="translate(${SPEED * (COIN_AT + i * 110) - 32} -190)">${pixels(COIN, 8)}</g></g>`)}
           ${block(hitX - 280, 'ask')}${block(hitX - 168, 'brick')}${block(hitX + 56, 'brick')}${block(hitX + 168, 'ask')}
           <g class="m1up-hit">${block(hitX - 56, 'ask')}</g>
@@ -96,6 +101,7 @@ export function run(container, { winner } = {}) {
       </g>
       <g class="m1up-runner"><image href="/images/mario.gif" x="-140" y="-276" width="280" height="280" style="image-rendering:pixelated"/></g>
       <g class="m1up-float"><image class="m1up-1up"/></g>
+      </g>
       <g class="m1up-hud"><image class="m1up-who"/><image class="m1up-coins"/><image class="m1up-world"/></g>
       <g class="m1up-lives"><path d="M${-W} ${top - 50}H${W}V${H}H${-W}Z" fill="#000"/>
         <image class="m1up-name"/><image class="m1up-count"/><image class="m1up-terms"/>
@@ -117,7 +123,7 @@ export function run(container, { winner } = {}) {
   words('.m1up-who', name, { x: -edge, y: top + 60, size: hud, room: wide ? W * 0.42 : W * 0.55, align: 0 })
   if (wide) words('.m1up-world', 'WORLD 9-00', { x: edge, y: top + 60, size: hud, room: W * 0.3, align: 1 })
   coins(0)
-  words('.m1up-1up', '1-UP', { y: -350, size: 130 })
+  words('.m1up-1up', '1-UP', { y: -350, size: wide ? 170 : 130 })
   words('.m1up-name', name, { y: middle - 260, size: 150, color: '#ffd23f' })
   words('.m1up-terms', 'GOOD FOR ONE MORE STAND-UP', { y: middle + 200, size: 90, color: '#7dff9b' })
   const lives = (n) => words('.m1up-count', `× ${n}`, { x: wide ? -60 : -90, y: middle - 30, size: 230, room: W * 0.55, align: 0 })
@@ -128,7 +134,7 @@ export function run(container, { winner } = {}) {
   scroll('.m1up-mid', 0.22)
   scroll('.m1up-near', SPEED)
 
-  move('.m1up-runner', [{ transform: `translateX(${-W / 2 - 200}px)` }, { transform: 'none' }], { ms: 750 })
+  move('.m1up-runner', [{ transform: `translateX(${-span / 2 - 200}px)` }, { transform: 'none' }], { ms: 750 })
   move('.m1up-runner', [{ transform: 'none', easing: 'ease-out' }, { transform: 'translateY(-146px)', offset: 0.5, easing: 'ease-in' }, { transform: 'none' }], { ms: 600, at: BUMP - 300, fill: 'none' })
   for (let i = 0; i < COINS; i++) {
     const at = COIN_AT + i * 110

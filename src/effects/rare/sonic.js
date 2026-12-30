@@ -1,6 +1,6 @@
 // Ring Dash: rings, a loop, and the score card at the end of the act.
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playChaChing, playCountdownBlip, playSample, playWhoosh } from '../sound'
 
 export const duration = 4900
@@ -9,7 +9,6 @@ export const stage = '#2f7bff'
 
 const [FIRST_RING, RING_MS, LOOP, LOOP_MS, EXIT, CARD, TALLY] = [600, 105, 1550, 750, 2550, 2800, 3500]
 const RINGS = 7
-const SPEED = 2.4 // stage units a millisecond, for the ground
 const R = 270 // the loop, on the inside
 
 const ring = (x, y, i) => `<g class="ringd-r${i}"><g transform="translate(${x} ${y})"><g class="ringd-spin"><circle r="40" fill="none" stroke="#8a5200" stroke-width="24"/><circle r="40" fill="none" stroke="#ffc21a" stroke-width="16"/><path d="M-37-16A40 40 0 0 1-6-40" fill="none" stroke="#fff6c2" stroke-width="9" stroke-linecap="round"/></g></g></g>`
@@ -24,10 +23,15 @@ export function run(container, { winner } = {}) {
   const name = (winner ?? 'The speaker').toUpperCase()
   // The stage takes the shape of the window: x 0 is the middle, y 0 is the ground.
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth()
   const H = (W * window.innerHeight) / window.innerWidth
   const top = -H * 0.8
   const middle = top + H / 2
+  // A wide screen stands further back, to show the whole loop and what is coming. The words don't
+  // shrink with it. `span` and `sky` are how wide the level is, and how high, in its own units.
+  const zoom = wide ? 0.58 : 1
+  const [span, sky] = [W / zoom, top / zoom]
+  const SPEED = wide ? 3.3 : 2.4 // level units a millisecond, for the ground
   const loopX = SPEED * LOOP
   const end = loopX + SPEED * (EXIT - LOOP - LOOP_MS)
   const every = (n, draw) => Array.from({ length: n }, (_, i) => draw(i)).join('')
@@ -47,22 +51,24 @@ export function run(container, { winner } = {}) {
         <linearGradient id="ringd-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5cf0"/><stop offset="1" stop-color="#8fd8ff"/></linearGradient>
       </defs>
       <g class="ringd">
-      <path d="M${-W} ${top}H${W}V0H${-W}Z" fill="url(#ringd-sky)"/>
+      <g transform="scale(${zoom})">
+      <path d="M${-span} ${sky}H${span}V0H${-span}Z" fill="url(#ringd-sky)"/>
       <g class="ringd-far">
-        ${every(9, (i) => `<g transform="translate(${-W / 2 + i * 330} ${top * (0.62 + (i % 3) * 0.13)})" fill="#fff"><rect width="230" height="30" rx="15"/><rect x="40" y="-24" width="130" height="34" rx="17"/><rect x="60" y="22" width="210" height="22" rx="11" opacity=".7"/></g>`)}
-        ${every(12, (i) => `<path d="M${-W / 2 - 160 + i * 240}-170L${-W / 2 + i * 240} ${-330 - (i % 3) * 70} ${-W / 2 + 160 + i * 240}-170Z" fill="${i % 2 ? '#3a8f8a' : '#2f7a9a'}"/><path d="M${-W / 2 - 34 + i * 240} ${-296 - (i % 3) * 70}L${-W / 2 + i * 240} ${-330 - (i % 3) * 70} ${-W / 2 + 34 + i * 240} ${-296 - (i % 3) * 70}Z" fill="#d6f4ff"/>`)}
+        ${every(Math.ceil(span / 330) + 3, (i) => `<g transform="translate(${-span / 2 + i * 330} ${sky * (0.62 + (i % 3) * 0.13)})" fill="#fff"><rect width="230" height="30" rx="15"/><rect x="40" y="-24" width="130" height="34" rx="17"/><rect x="60" y="22" width="210" height="22" rx="11" opacity=".7"/></g>`)}
+        ${every(Math.ceil(span / 240) + 4, (i) => `<path d="M${-span / 2 - 160 + i * 240}-170L${-span / 2 + i * 240} ${-330 - (i % 3) * 70} ${-span / 2 + 160 + i * 240}-170Z" fill="${i % 2 ? '#3a8f8a' : '#2f7a9a'}"/><path d="M${-span / 2 - 34 + i * 240} ${-296 - (i % 3) * 70}L${-span / 2 + i * 240} ${-330 - (i % 3) * 70} ${-span / 2 + 34 + i * 240} ${-296 - (i % 3) * 70}Z" fill="#d6f4ff"/>`)}
       </g>
-      <path d="M${-W}-175H${W}V0H${-W}Z" fill="#1c63e8"/>
-      <g class="ringd-sea" stroke="#9fe4ff" stroke-width="8" stroke-linecap="round">${every(48, (i) => `<path d="M${-W / 2 + ((i * 197) % 3000)} ${-155 + (i % 5) * 32}h${40 + (i % 4) * 26}"/>`)}</g>
+      <path d="M${-span}-175H${span}V0H${-span}Z" fill="#1c63e8"/>
+      <g class="ringd-sea" stroke="#9fe4ff" stroke-width="8" stroke-linecap="round">${every(wide ? 90 : 48, (i) => `<path d="M${-span / 2 + ((i * 197) % (span + 2140))} ${-155 + (i % 5) * 32}h${40 + (i % 4) * 26}"/>`)}</g>
       <g class="ringd-near">
-        ${every(9, (i) => palm(-W / 2 + 130 + i * 760, 360 + (i % 3) * 70))}
-        ${every(12, (i) => flower(-W / 2 + 420 + i * 560))}
+        ${every(Math.ceil((span + end) / 760), (i) => palm(-span / 2 + 130 + i * 760, 360 + (i % 3) * 70))}
+        ${every(Math.ceil((span + end) / 560), (i) => flower(-span / 2 + 420 + i * 560))}
         <circle cx="${loopX}" cy="${-R}" r="${R + 52}" fill="none" stroke="url(#ringd-check)" stroke-width="104"/>
         <circle cx="${loopX}" cy="${-R}" r="${R + 8}" fill="none" stroke="#0f8a2e" stroke-width="26"/><circle cx="${loopX}" cy="${-R}" r="${R + 4}" fill="none" stroke="#4fe04a" stroke-width="12"/>
-        <path d="M${-W} 0H${end + W}V${H}H${-W}Z" fill="url(#ringd-check)"/><path d="M${-W} 0H${end + W}V60H${-W}Z" fill="url(#ringd-grass)"/>
+        <path d="M${-span} 0H${end + span}V${H}H${-span}Z" fill="url(#ringd-check)"/><path d="M${-span} 0H${end + span}V60H${-span}Z" fill="url(#ringd-grass)"/>
         ${every(RINGS, (i) => ring(ringX(i) + 40, -150, i))}
       </g>
       <g class="ringd-runner"><g class="ringd-loop"><image href="/images/sonic.gif" x="-300" y="-334" width="555" height="416"/></g></g>
+      </g>
       <g class="ringd-hud">${stat('SCORE', 'ringd-points', 75)}${stat('TIME', 'ringd-clock', 140)}${stat('RINGS', 'ringd-rings', 205)}</g>
       <g class="ringd-card">
         <g class="ringd-blob"><circle cx="${wide ? 330 : 190}" cy="${middle - 190}" r="${wide ? 230 : 210}" fill="#ffd21f" stroke="#10205c" stroke-width="14"/></g>
@@ -82,9 +88,9 @@ export function run(container, { winner } = {}) {
   world('.ringd-near', 1)
   world('.ringd-sea', 0.2)
   world('.ringd-far', 0.07)
-  move('.ringd-runner', [{ transform: `translateX(${-W}px)` }, { transform: 'none' }], { ms: 550 })
+  move('.ringd-runner', [{ transform: `translateX(${-span}px)` }, { transform: 'none' }], { ms: 550 })
   move('.ringd-loop', [{ transform: `translateY(${-R}px) rotate(0deg) translateY(${R}px)` }, { transform: `translateY(${-R}px) rotate(-360deg) translateY(${R}px)` }], { ms: LOOP_MS, at: LOOP, easing: 'cubic-bezier(.35,.1,.65,.9)', fill: 'none' })
-  move('.ringd-runner', [{ transform: 'none' }, { transform: `translateX(${W}px)` }], { ms: 380, at: EXIT - 100, easing: 'ease-in', fill: 'forwards' })
+  move('.ringd-runner', [{ transform: 'none' }, { transform: `translateX(${span}px)` }], { ms: 380, at: EXIT - 100, easing: 'ease-in', fill: 'forwards' })
   root.querySelectorAll('.ringd-spin').forEach((el, i) => el.classList.add(`ringd-s${i}`))
 
   const status = (points, rings) => {
