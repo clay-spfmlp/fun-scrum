@@ -1,6 +1,6 @@
 // UFO Flyby: a saucer that rents out its banner. First pass, no customers. Second pass, one.
 import { later, prefersReducedMotion } from '../runtime'
-import { scene } from '../scenes'
+import { scene, stageWidth } from '../scenes'
 import { playBeepBoop, playChaChing, playSpotlightSwell, playWhoosh } from '../sound'
 
 export const duration = 3800
@@ -54,7 +54,7 @@ function printBanner(w, h, lines, paper, ink) {
 export function run(container, { winner } = {}) {
   const name = (winner || 'You').toUpperCase()
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const bottom = H / 2
   const { root } = scene(container, {

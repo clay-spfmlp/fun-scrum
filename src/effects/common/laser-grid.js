@@ -1,7 +1,7 @@
 // Laser Grid: a museum robbery, for the one thing in the office that everybody wants.
 import { screenShake } from '../primitives'
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playClink, playSiren, playWhoosh, playZap } from '../sound'
 
 export const duration = 2800
@@ -18,7 +18,7 @@ const LOOT = [
 
 export function run(container, { winner } = {}) {
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const [top, bottom] = [-H * 0.62, H * 0.38]
   const name = (winner || 'You').toUpperCase()

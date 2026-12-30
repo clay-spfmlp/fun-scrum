@@ -1,7 +1,7 @@
 // Slam Dunk: from under the hoop, the cleanest shot ever taken. The glass breaks anyway.
 import { screenShake } from '../primitives'
 import { later, prefersReducedMotion } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playAirhorn, playSample, playWhoosh } from '../sound'
 
 export const duration = 3800
@@ -67,7 +67,7 @@ function netPath(ball, kick) {
 export function run(container, { winner } = {}) {
   const name = (winner || 'You').toUpperCase()
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const every = (n, draw) => Array.from({ length: n }, (_, i) => draw(i)).join('')
   // The middle of the ring is 0,0. The glass stands behind and above it.

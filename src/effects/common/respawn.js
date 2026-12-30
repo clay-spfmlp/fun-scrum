@@ -1,6 +1,6 @@
 // Respawn: eliminated by Monday, back in the game at the only spawn point there is, the coffee machine.
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playCountdownBlip, playErrorChord, playPowerUp, playThump } from '../sound'
 
 export const duration = 2800
@@ -32,7 +32,7 @@ const machine = `
 
 export function run(container, { winner } = {}) {
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const name = (winner || 'Player 1').toUpperCase()
   const [killer, how] = KILLS[Math.floor(Math.random() * KILLS.length)]

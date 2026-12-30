@@ -1,7 +1,7 @@
 // Wilhelm Scream: a ticket is handed over the only way anyone hands over a ticket.
 import { screenShake } from '../primitives'
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playSample, playThump, playWhoosh } from '../sound'
 
 // Frames 4 to 67 of tropicthunder-babythrown.webp without its black bars, 8 to a row, so the
@@ -31,7 +31,7 @@ export function run(container, { winner } = {}) {
   const name = (winner || 'You').toUpperCase()
   const [action, payoff] = JOKES[Math.floor(Math.random() * JOKES.length)]
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   // A tall screen gets a band of the clip, with the words above and below it.
   const band = wide ? H : H * 0.54

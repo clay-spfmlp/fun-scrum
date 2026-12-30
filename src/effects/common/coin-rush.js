@@ -1,7 +1,7 @@
 // Coin Rush: two coffees and a calendar is not a win, but the machine pays out anyway.
 import { screenShake } from '../primitives'
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playChaChing, playCoin, playSample, playThump } from '../sound'
 
 export const duration = 2800
@@ -24,7 +24,7 @@ const REELS = [['mug', 'bell', 'cherry', 'calendar', 'bell', 'cherry'], ['mug', 
 
 export function run(container, { winner } = {}) {
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const name = (winner || 'You').toUpperCase()
   const prize = PRIZES[Math.floor(Math.random() * PRIZES.length)]

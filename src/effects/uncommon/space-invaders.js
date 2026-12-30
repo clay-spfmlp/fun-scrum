@@ -57,9 +57,9 @@ export const textWidth = (text) => plain(text).reduce((sum, c) => sum + letter(c
 
 // A full screen of big square pixels. `play` calls draw(ms) every frame; with reduced motion
 // it only ever shows the moments in `stills`.
-export function arcade(container, duration) {
+export function arcade(container, duration, least = 240) {
   const { innerWidth: w, innerHeight: h } = window
-  const unit = Math.max(1, Math.round(h > w ? w / 195 : Math.min(h / 240, w / 400)))
+  const unit = Math.max(1, Math.round(h > w ? w / 195 : Math.min(h / least, w / 400)))
   const canvas = document.createElement('canvas')
   const W = (canvas.width = Math.ceil(w / unit))
   const H = (canvas.height = Math.ceil(h / unit))
@@ -116,7 +116,7 @@ const BANG = ['  #   #   # ', '   #  #  #  ', '            ', '###      ###', ' 
 
 export function run(container, { winner } = {}) {
   const name = winner ?? 'Player 1'
-  const { W, H, box, stamp, print, play } = arcade(container, duration)
+  const { W, H, box, stamp, print, play } = arcade(container, duration, 300)
   const tall = H > W
   const [cols, rows] = tall ? [5, 9] : [Math.min(12, Math.floor((W - 30) / 34)), 5]
   const kinds = FLEET.map(({ color, head, legs }) => legs.map((pose) => art([...head, ...pose], { '#': color })))

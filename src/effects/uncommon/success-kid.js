@@ -1,7 +1,7 @@
 // Success Kid: a small win at the keyboard, told as a classic meme, with a thumbs up from the kid.
 import { confettiBurst } from '../primitives'
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playSample } from '../sound'
 
 // The 40 frames of success-kid.webp in a grid, 8 to a row, so the thumb can land on the music.
@@ -27,17 +27,19 @@ const WINS = [
 export function run(container, { winner } = {}) {
   const name = (winner || 'You').toUpperCase()
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
-  // A wide screen is filled by the clip. A tall one gets a band of it, with the words above and below.
+  // A wide screen gets it as a framed photo. A tall one gets a band of it, with the words above and below.
   // Either way the crop ends above the watermark in the corner of the clip.
-  const crop = wide ? [1, 22, 318, 180] : [42, 6, 172, 216]
-  const band = wide ? H : (W * crop[3]) / crop[2]
+  const crop = wide ? [1, 2, 318, 176] : [42, 6, 172, 216]
+  const band = wide ? H - 120 : (W * crop[3]) / crop[2]
+  const across = wide ? (band * crop[2]) / crop[3] : W
+  const bandLeft = (W - across) / 2
   const bandTop = (H - band) / 2
   const [win, payoff] = WINS[Math.floor(Math.random() * WINS.length)]
   const size = wide ? 150 : 124
-  const topY = wide ? 142 : bandTop - 60
-  const bottomY = wide ? H - 34 : bandTop + band + 150
+  const topY = wide ? bandTop + 165 : bandTop - 60
+  const bottomY = wide ? bandTop + band - 40 : bandTop + band + 150
 
   const line = (className, text, y) =>
     `<g class="${className}" style="transform-box:fill-box;transform-origin:center"><text x="${W / 2}" y="${y}" font-size="${fitSize(text, size, W * 1.18)}"></text></g>`
@@ -46,7 +48,8 @@ export function run(container, { winner } = {}) {
     background: 'radial-gradient(#5f7c89, #24323a)',
     svg: `
       <g class="skid-clip" style="transform-origin:${W * 0.45}px ${H * 0.75}px">
-        <svg class="skid-frame" x="0" y="${bandTop}" width="${W}" height="${band}" style="overflow:hidden;width:${W}px;height:${band}px" preserveAspectRatio="xMidYMin slice"><image href="${FRAMES}" width="2560" height="1200"/></svg>
+        ${wide ? `<rect x="${bandLeft - 22}" y="${bandTop - 22}" width="${across + 44}" height="${band + 44}" fill="#fff"/>` : ''}
+        <svg class="skid-frame" x="${bandLeft}" y="${bandTop}" width="${across}" height="${band}" style="overflow:hidden;width:${across}px;height:${band}px" preserveAspectRatio="xMidYMin slice"><image href="${FRAMES}" width="2560" height="1200"/></svg>
       </g>
       <g text-anchor="middle" stroke="#000" stroke-width="16" stroke-linejoin="round" paint-order="stroke" style="font-family:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif">
         ${line('skid-top', win, topY)}${line('skid-bottom', payoff, bottomY)}

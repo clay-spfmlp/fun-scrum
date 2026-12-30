@@ -1,7 +1,7 @@
 // Confetti Cannon: a direct hit on whoever is next, and then somebody has to sweep it up.
 import { screenShake } from '../primitives'
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playFanfare, playPop, playRiser, playThump, playWhoosh } from '../sound'
 
 export const duration = 2800
@@ -18,7 +18,7 @@ const cloud = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill
 
 export function run(container, { winner } = {}) {
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const name = (winner || 'You').toUpperCase()
   const line = LINES[Math.floor(Math.random() * LINES.length)]

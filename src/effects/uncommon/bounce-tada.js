@@ -1,7 +1,7 @@
 // A magic hat outside the circus at night. It finds a cable, then a sock, and then the winner.
 import { confettiBurst } from '../primitives'
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playFanfare, playPop, playSqueak, playWhoosh } from '../sound'
 
 export const duration = 3800
@@ -19,7 +19,7 @@ const SOCK = `<path d="M-62-330H48V-150Q48-120 82-96L122-68Q160-36 128-2T44 8L-3
 export function run(container, { winner } = {}) {
   const name = (winner || 'You').toUpperCase()
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   // x 0 is the middle and y 0 the grass. The hat's opening is at RIM.
   const top = -H * (wide ? 0.88 : 0.82)

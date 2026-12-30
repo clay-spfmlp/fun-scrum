@@ -1,7 +1,7 @@
 // Up Next: enough balloons to lift the whole office off its foundations, with everybody still in it.
 import { screenShake } from '../primitives'
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playChime, playFanfare, playPop, playRumble } from '../sound'
 
 export const duration = 3800
@@ -17,7 +17,7 @@ const cloud = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill
 
 export function run(container, { winner } = {}) {
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const zoom = wide ? 1 : 1.3
   const name = (winner || 'You').toUpperCase()

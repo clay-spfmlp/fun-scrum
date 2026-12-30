@@ -1,6 +1,6 @@
 // Bad Luck Build: a laptop sits for its school photo, and something goes wrong at once.
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playChime, playSadTrombone } from '../sound'
 
 export const duration = 2800
@@ -23,7 +23,7 @@ export function run(container, { winner } = {}) {
   const name = (winner || 'You').toUpperCase()
   const [does, happens, screen] = LUCK[Math.floor(Math.random() * LUCK.length)]
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   // One line each on a wide screen, unless the name is too long to share one.
   const joined = `${name} ${does}`

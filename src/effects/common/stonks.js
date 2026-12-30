@@ -1,6 +1,6 @@
 // Stonks: a trading room where the only thing that goes up more than the meetings is the winner.
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playChaChing, playRisingSweep } from '../sound'
 
 export const duration = 2800
@@ -18,7 +18,7 @@ export function run(container, { winner } = {}) {
   const name = (winner || 'You').toUpperCase()
   const picks = [...TICKERS].sort(() => Math.random() - 0.5)
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const strip = wide ? 110 : 120
 

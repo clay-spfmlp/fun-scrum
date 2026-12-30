@@ -1,7 +1,7 @@
 // Compile Success: zero errors. The 847 warnings go under the rug, where the build can't see them.
 import { confettiBurst } from '../primitives'
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playFanfare, playThump, playTypewriter, playWhoosh } from '../sound'
 
 export const duration = 2800
@@ -23,15 +23,17 @@ export function run(container, { winner } = {}) {
   const name = (winner || 'you').toUpperCase()
   const sign = SIGNS[Math.floor(Math.random() * SIGNS.length)]
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
+  // The things on a wide screen are laid out 1600 across, and this puts them in the middle.
+  const side = wide ? (W - 1600) / 2 : 0
   const floor = H * (wide ? 0.6 : 0.62)
   const size = wide ? 104 : 108
   // Fixed widths, so that the broom knows where the words end whatever the font.
   const width = wide ? 700 : 690
   const from = wide ? { x: 640, y: floor - 60 } : { x: 70, y: floor - 60 }
-  const landed = { x: wide ? 700 : 150, y: H * (wide ? 0.88 : 0.82) }
-  const rug = { x: wide ? 350 : 300, y: landed.y + 10, w: wide ? 560 : 470 }
+  const landed = { x: wide ? side + 700 : 150, y: H * (wide ? 0.88 : 0.82) }
+  const rug = { x: wide ? side + 350 : 300, y: landed.y + 10, w: wide ? 560 : 470 }
   const small = 0.3
   const hidden = rug.x - (width * small) / 2
 
@@ -40,8 +42,8 @@ export function run(container, { winner } = {}) {
   const log = Array.from({ length: rows }, (_, i) => `<text x="${wide ? 90 : 60}" y="${i * line}" font-size="${wide ? 42 : 44}" style="${MONO};fill:#e3b341;font-weight:700">warning: ${WARNINGS[i % WARNINGS.length]}</text>`).join('')
   const half = rug.w / 2
   const fringe = Array.from({ length: 11 }, (_, i) => `M${-half - 20 + i * 3} ${-60 + i * 13}h-26M${half + 20 - i * 3} ${-60 + i * 13}h26`).join('')
-  const badge = wide ? { x: 270, y: floor / 2, r: 170 } : { x: W / 2, y: floor * 0.3, r: 200 }
-  const text = wide ? { x: 1020, y: floor / 2 - 20, room: 1050 } : { x: W / 2, y: floor * 0.67, room: 780 }
+  const badge = wide ? { x: side + 270, y: floor / 2, r: 170 } : { x: W / 2, y: floor * 0.3, r: 200 }
+  const text = wide ? { x: side + 1020, y: floor / 2 - 20, room: 1050 } : { x: W / 2, y: floor * 0.67, room: 780 }
 
   const { root, move, write } = scene(container, {
     duration,
@@ -73,7 +75,7 @@ export function run(container, { winner } = {}) {
         <g class="csx-lump"><path d="M-190 34C-140 20-128-104-60-116C-30-142 34-140 62-108C124-100 140 18 190 34C100 50-100 50-190 34Z" fill="url(#csx-lump)"/><path d="M-120-6C-70-24 70-24 122-6" fill="none" stroke="#f3c04b" stroke-width="10"/><path d="M-46-92C-20-112 14-112 34-96" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".4"/></g>
       </g>
       <g class="csx-broom">${BROOM}</g>
-      <text class="csx-sign" x="${wide ? 1110 : W / 2}" y="${wide ? H * 0.84 : H * 0.94}" text-anchor="middle" font-size="${wide ? 66 : 58}" style="stroke:#4a2a10;stroke-width:14px;paint-order:stroke">${sign}</text>`,
+      <text class="csx-sign" x="${wide ? side + 1110 : W / 2}" y="${wide ? H * 0.84 : H * 0.94}" text-anchor="middle" font-size="${wide ? 66 : 58}" style="stroke:#4a2a10;stroke-width:14px;paint-order:stroke">${sign}</text>`,
   })
   root.querySelector('svg').setAttribute('viewBox', `0 0 ${W} ${H}`)
   write('.csx-name', name)

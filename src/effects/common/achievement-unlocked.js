@@ -1,6 +1,6 @@
 // Achievement Unlocked: the console noticed. It is worth almost no points, and almost nobody has it.
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playChime, playPop } from '../sound'
 
 export const duration = 2800
@@ -27,7 +27,7 @@ const COVERS = [
 
 export function run(container, { winner } = {}) {
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const [left, top] = [-W / 2, -H / 2]
   const name = winner || 'Player 1'

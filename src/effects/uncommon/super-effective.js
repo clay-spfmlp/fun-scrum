@@ -30,7 +30,7 @@ const NOTES = [[3, 4], [23, 7], [20, 20], [1, 19], [14, 0]]
 
 export function run(container, { winner } = {}) {
   const name = winner ?? 'You'
-  const { ctx, W, H, box, stamp, print, play } = arcade(container, duration)
+  const { ctx, W, H, box, stamp, print, play } = arcade(container, duration, 300)
   const tall = H > W
   const creep = art(both(CREEP), { k: '#2a1440', P: '#9a5be0', L: '#d3a8ff', D: '#6d35ad', V: '#58b947', v: '#a8e87c', w: '#ffffff', r: '#ff7fb0', m: '#5c1030', t: '#ff6b81' })
   const hero = art(both(HERO), { k: '#1c1c2e', b: '#4a4f6e', c: '#e8423f', h: '#7a4a21', H: '#a86d35', s: '#f0b98a', g: '#2f7fe0', G: '#1d55a5' })

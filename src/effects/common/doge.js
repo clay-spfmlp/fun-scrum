@@ -1,6 +1,6 @@
 // Doge: he made it to the moon, and he has some thoughts about the stand-up.
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playPop, playSample } from '../sound'
 
 const DOG = '/images/doge.webp'
@@ -24,8 +24,10 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)]
 
 export function run(container, { winner } = {}) {
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
+  // The things on a wide screen are laid out 1600 across, and this puts them in the middle.
+  const side = wide ? (W - 1600) / 2 : 0
   // A long name would be tiny, so it goes by its first word.
   const name = winner || 'you'
   const words = ['wow', ...THOUGHTS.map(pick), `so ${name.length > 16 ? name.split(' ')[0] : name}`]
@@ -38,7 +40,7 @@ export function run(container, { winner } = {}) {
     : [[190, 150, 120, -12, 330], [590, 190, 72, 8, 480], [250, 320, 72, 6, 440], [620, 390, 72, -7, 430], [240, H * 0.87, 72, -5, 420], [430, H * 0.95, 120, 3, 780]]
   const stars = Array.from({ length: 70 }, () => `<circle cx="${Math.random() * W}" cy="${Math.random() * ground}" r="${1 + Math.random() * 3}" opacity="${0.4 + Math.random() * 0.6}"/>`).join('')
   const crater = (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.26}" fill="#7d74ad"/><ellipse cx="${x}" cy="${y + r * 0.06}" rx="${r * 0.9}" ry="${r * 0.19}" fill="#5f5691"/>`
-  const [earthX, earthY, earthR] = wide ? [560, 120, 78] : [130, H * 0.36, 85]
+  const [earthX, earthY, earthR] = wide ? [side + 560, 120, 78] : [130, H * 0.36, 85]
 
   const { root, move, write } = scene(container, {
     duration,
@@ -57,7 +59,7 @@ export function run(container, { winner } = {}) {
       <ellipse cx="${dogX}" cy="${feet - 8}" rx="${tall * 0.3}" ry="${tall * 0.035}" fill="#2a2258" opacity=".55"/>
       <g class="dogex-dog" style="transform-origin:${dogX}px ${feet}px"><image href="${DOG}" x="${dogX - tall * 0.29}" y="${feet - tall}" width="${tall * 0.58}" height="${tall}"/></g>
       <g text-anchor="middle" style="font-family:'Comic Sans MS','Comic Sans','Chalkboard SE','Comic Neue',cursive;filter:drop-shadow(3px 4px 0 #1a123fcc)">
-        ${spots.map(([x, y, size, slant, room], i) => `<g transform="translate(${x} ${y}) rotate(${slant})"><g class="dogex-word${i}"><text font-size="${fitSize(words[i], size, room * 1.15)}" style="fill:${COLORS[i]};font-weight:400"></text></g></g>`).join('')}
+        ${spots.map(([x, y, size, slant, room], i) => `<g transform="translate(${side + x} ${y}) rotate(${slant})"><g class="dogex-word${i}"><text font-size="${fitSize(words[i], size, room * 1.15)}" style="fill:${COLORS[i]};font-weight:400"></text></g></g>`).join('')}
       </g>`,
   })
   root.querySelector('svg').setAttribute('viewBox', `0 0 ${W} ${H}`)

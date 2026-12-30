@@ -1,7 +1,7 @@
 // A git log that gets worse all night: the messages, and the hour next to them.
 import { confettiBurst } from '../primitives'
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playChime, playFanfare, playThump, playTypewriter } from '../sound'
 
 export const duration = 3700
@@ -23,7 +23,7 @@ const COMMITS = [
 export function run(container, { winner } = {}) {
   const name = winner || 'You'
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const laneX = (lane) => (wide ? 110 + lane * 115 : 75 + lane * 80)
   const textX = wide ? 450 : 315

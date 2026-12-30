@@ -1,6 +1,6 @@
 // Teleport: the headphones, the badge, the mug and the slippers made it. The person is still on the way.
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playChime, playRiser, playSadTrombone } from '../sound'
 
 export const duration = 2800
@@ -26,7 +26,7 @@ const PARTS = [PHONES, BADGE, CUP, slipper(-56) + slipper(56)]
 
 export function run(container, { winner } = {}) {
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const name = (winner || 'You').toUpperCase()
   const floor = H * (wide ? 0.9 : 0.86)

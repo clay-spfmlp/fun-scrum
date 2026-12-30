@@ -1,7 +1,7 @@
 // Searchlight: everybody hides from the next turn. The box in the middle is just a box.
 import { screenShake } from '../primitives'
 import { later, prefersReducedMotion } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playDunDunDun, playSqueak, playWhoosh, playZap } from '../sound'
 
 export const duration = 3800
@@ -19,7 +19,7 @@ const bubble = (id, x, y, text) => {
 
 export function run(container, { winner } = {}) {
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   // x 0 is the middle and y 0 is the floor line.
   const top = -H * 0.76

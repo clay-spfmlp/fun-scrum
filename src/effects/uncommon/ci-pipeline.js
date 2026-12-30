@@ -1,6 +1,6 @@
 // A wall of four big signal lamps goes green one by one. The last one thinks about it.
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playChime, playCountdownBlip, playPowerUp, playThump } from '../sound'
 
 export const duration = 3800
@@ -37,10 +37,10 @@ const lamp = ([label, result], i, x, y) => `
 export function run(container, { winner } = {}) {
   const title = winner ? `${winner.toUpperCase()}’S PIPELINE` : 'THE PIPELINE'
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   // Four across, or two by two on a phone.
-  const spot = (i) => (wide ? [215 + i * 390, H * 0.38] : [225 + (i % 2) * 410, H * 0.23 + Math.floor(i / 2) * 545])
+  const spot = (i) => (wide ? [W / 2 + (i - 1.5) * 470, H * 0.4] : [225 + (i % 2) * 410, H * 0.23 + Math.floor(i / 2) * 545])
   const plateY = H * (wide ? 0.88 : 0.865)
   const stops = (colors) => colors.map((color, i) => `<stop offset="${[0, 0.5, 1][i]}" stop-color="${color}"/>`).join('')
   const halo = (kind, color) => `<radialGradient id="cip-halo-${kind}"><stop offset=".42" stop-color="${color}" stop-opacity=".65"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`

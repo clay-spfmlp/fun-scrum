@@ -1,6 +1,6 @@
 // A dance arcade machine: three perfect steps, and then the one everybody knows.
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playArpeggio, playBeepBoop } from '../sound'
 
 export const duration = 2800
@@ -22,7 +22,7 @@ export function run(container, { winner } = {}) {
   const who = (winner ?? 'Player 1').toUpperCase()
   const verdict = `COMBO ENDED BY: ${BLAME[Math.floor(Math.random() * BLAME.length)]}`
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const mid = W / 2
   const line = wide ? 150 : 330 // where a step has to land

@@ -1,7 +1,7 @@
 // Camera Flash: an instant photo of the next speaker, who was not quite there.
 import { flash } from '../primitives'
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playChime, playPop, playRiser, playTypewriter, playWhoosh } from '../sound'
 
 export const duration = 2800
@@ -24,7 +24,7 @@ const SHOTS = [
 
 export function run(container, { winner } = {}) {
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const name = winner || 'You'
   const [excuse, picture] = SHOTS[Math.floor(Math.random() * SHOTS.length)]

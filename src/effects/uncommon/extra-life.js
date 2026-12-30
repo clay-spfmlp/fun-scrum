@@ -1,7 +1,7 @@
 // The arcade "CONTINUE?" countdown. Today won, until somebody finds a coin.
 import { flash } from '../primitives'
 import { later } from '../runtime'
-import { scene } from '../scenes'
+import { scene, stageWidth } from '../scenes'
 import { playArpeggio, playCountdownBlip, playPowerUp, playSample, playThump } from '../sound'
 
 const COIN_SOUND = '/sounds/arcade-insert-coin.mp3'
@@ -43,7 +43,7 @@ export function run(container, { winner } = {}) {
   const name = (winner || 'Player 1').toUpperCase()
   const today = new Date().toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const door = H - (wide ? 190 : 300)
   const floor = H * 0.6

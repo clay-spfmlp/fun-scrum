@@ -1,6 +1,6 @@
 // The studio audience does what the sign says. Then the other sign lights up.
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playSample, playThump } from '../sound'
 
 export const duration = 2700
@@ -38,7 +38,7 @@ export function run(container, { winner } = {}) {
   const [order, about] = ORDERS[Math.floor(Math.random() * ORDERS.length)]
   const call = about((winner ?? 'you').toUpperCase())
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const mid = W / 2
   const calls = wide ? [call] : halves(call)

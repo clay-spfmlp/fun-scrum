@@ -1,6 +1,6 @@
 // The record scratch, the freeze frame, and the voice that explains how we got here.
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playSample } from '../sound'
 
 export const duration = 2800
@@ -26,12 +26,14 @@ export function run(container, { winner } = {}) {
   const yep = `Yep, that's ${who}.`
   const line = LINES[Math.floor(Math.random() * LINES.length)]
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
+  // The things on a wide screen are laid out 1600 across, and this puts them in the middle.
+  const side = wide ? (W - 1600) / 2 : 0
   const lines = wide ? [line] : halves(line)
   const R = wide ? 420 : 400
-  const [x, y] = wide ? [680, 450] : [W / 2, H * 0.43]
-  const arm = wide ? [1310, 170] : [W - 110, y - R - 150]
+  const [x, y] = wide ? [side + 680, H / 2 - 70] : [W / 2, H * 0.43]
+  const arm = wide ? [side + 1310, 170] : [W - 110, y - R - 150]
   // The needle rests on the outer grooves, to the right of the label.
   const tip = [x + R * 0.66, y + R * 0.3]
   const groove = (r) => `<circle r="${R * r}" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="3"/>`
@@ -51,7 +53,7 @@ export function run(container, { winner } = {}) {
         <linearGradient id="djsc-dark" x2="0" y2="1"><stop stop-color="#000" stop-opacity="0"/><stop offset=".4" stop-color="#000" stop-opacity=".82"/><stop offset="1" stop-color="#000" stop-opacity=".9"/></linearGradient>
       </defs>
       <g class="djsc-room">
-        <rect y="-60" width="${W}" height="${H + 120}" fill="url(#djsc-deck)"/>${controls}
+        <rect y="-60" width="${W}" height="${H + 120}" fill="url(#djsc-deck)"/><g transform="translate(${side} 0)">${controls}</g>
         <circle cx="${x + 10}" cy="${y + 16}" r="${R + 24}" fill="#05383d" opacity=".6"/>
         <circle cx="${x}" cy="${y}" r="${R + 22}" fill="url(#djsc-metal)"/>
         <g transform="translate(${x} ${y})"><g class="djsc-record">

@@ -1,7 +1,7 @@
 // Guitar Solo: a night arena, a guitar up close, and an amplifier with one number more than it needs.
 import { flash, screenShake } from '../primitives'
 import { later, prefersReducedMotion } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playPop, playSample, playThump } from '../sound'
 
 const SHRED = '/sounds/guitar-shred.mp3'
@@ -46,9 +46,9 @@ const GUITAR = `
 export function run(container, { winner } = {}) {
   const name = (winner || 'You').toUpperCase()
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
-  const [x0, y0, tilt, zoom] = wide ? [500, H * 0.63, -15, 1.42] : [330, H * 0.55, -52, 1.25]
+  const [x0, y0, tilt, zoom] = wide ? [620, H * 0.62, -15, 1.3] : [330, H * 0.55, -52, 1.25]
   const amp = wide ? [W - 560, H - 330, 520] : [90, H - 400, 680]
   const angle = (n) => -150 + n * 27
 

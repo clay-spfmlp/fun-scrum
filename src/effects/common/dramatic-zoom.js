@@ -1,7 +1,7 @@
 // Dramatic Zoom: a soap opera about a coffee mug. Three hard zooms, and the mug is empty.
 import { flash } from '../primitives'
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playDunDunDun } from '../sound'
 
 export const duration = 2800
@@ -26,7 +26,7 @@ export function run(container, { winner } = {}) {
   const subtitle = line(name)
   const label = (winner || 'You').toUpperCase()
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const bar = H * (wide ? 0.1 : 0.16)
   const [cx, desk] = [W / 2, H * 0.72]

@@ -19,7 +19,7 @@ const CSS = `
 .npmi { position: fixed; inset: 0; z-index: 42; overflow: hidden; pointer-events: none; background: #0b0d12; color: #fff; text-align: left; line-height: 1.15; }
 .npmi-back, .npmi-cat { position: absolute; left: 0; width: 100%; object-fit: cover; }
 .npmi-back { top: 0; height: 100%; filter: blur(18px) brightness(.5); transform: scale(1.1); }
-.npmi-cat { top: 6.2em; height: calc(100% - 6.2em); object-position: 50% 30%; }
+.npmi-cat { top: 6.2em; height: calc(100% - 6.2em); object-fit: contain; }
 .npmi-term { position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 6.2em; box-sizing: border-box; padding: .5em 1.2em; background: #0b0d12; border-bottom: .12em solid #cb3837; font-family: Consolas, Menlo, 'DejaVu Sans Mono', monospace; font-weight: 700; }
 .npmi-command { font-size: 1.5em; color: #aeb6c8; white-space: pre; }
 .npmi-count { font-size: 3em; white-space: nowrap; }
@@ -30,7 +30,7 @@ const CSS = `
 .npmi-zero { font-size: 2.9em; color: #6dffa8; }
 .npmi-look { font-size: 1.7em; }
 .npmi-who { margin-top: .35em; white-space: pre-line; color: #ffd166; }
-.npmi-tall .npmi-cat { top: 6.2em; height: 58%; object-position: 34% 50%; }
+.npmi-tall .npmi-cat { top: 6.2em; height: 58%; object-fit: cover; object-position: 34% 50%; }
 .npmi-tall .npmi-command { font-size: 1.15em; margin: .4em 0 .35em; }
 .npmi-tall .npmi-count { font-size: 1.5em; }
 .npmi-tall .npmi-done { bottom: 5em; padding: .8em 1em; }
@@ -58,7 +58,7 @@ export function run(container, { winner } = {}) {
   root.setAttribute('aria-hidden', 'true')
   root.style.fontSize = `${em}px`
   spawn(container, root, duration)
-  for (const className of tall ? ['npmi-back', 'npmi-cat'] : ['npmi-cat']) Object.assign(add(root, className, '', 'img'), { src: CAT, alt: '' })
+  for (const className of ['npmi-back', 'npmi-cat']) Object.assign(add(root, className, '', 'img'), { src: CAT, alt: '' })
 
   const term = add(root, 'npmi-term')
   const command = add(term, 'npmi-command', '$ ')

@@ -1,6 +1,6 @@
 // Rubber Chicken: a sacred object in a grand museum. Whoever holds it may speak.
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playSqueak } from '../sound'
 
 export const duration = 2800
@@ -21,7 +21,7 @@ function twoLines(name, fits) {
 
 export function run(container, { winner } = {}) {
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const every = (n, draw) => Array.from({ length: n }, (_, i) => draw(i)).join('')
   const floor = H * 0.88

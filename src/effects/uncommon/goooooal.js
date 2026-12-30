@@ -1,7 +1,7 @@
 // Goooooal: a live sports broadcast of the bicycle kick, and a commentator who will not stop.
 import { confettiBurst, flash, screenShake } from '../primitives'
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playSample, playThump, playWhoosh } from '../sound'
 
 // The 27 frames of bicycle-kick.webp, enlarged, in a grid of 6 to a row, so that the goal lands
@@ -22,7 +22,7 @@ const [REPLAY_AT, REPLAY_FROM, REPLAY_MS] = [1950, 8, 125]
 export function run(container, { winner } = {}) {
   const name = (winner || 'You').toUpperCase()
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const [top, bottom] = wide ? [0, H] : [H * 0.17, H * 0.8]
   // The score bar: the winner's box is as wide as the name needs.

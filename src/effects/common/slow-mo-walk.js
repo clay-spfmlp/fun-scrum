@@ -1,7 +1,7 @@
 // Slow-Mo Walk Away: something important blows up, and an office chair rolls away without looking.
 import { flash, screenShake } from '../primitives'
 import { later, prefersReducedMotion } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playRumble, playThump } from '../sound'
 
 export const duration = 2800
@@ -64,7 +64,7 @@ function fireball(canvas, middleX, baseY, reach) {
 
 export function run(container, { winner } = {}) {
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const starring = `${(winner || 'Your').toUpperCase()}${winner ? '’S' : ''} CHAIR`
   const line = LINES[Math.floor(Math.random() * LINES.length)]

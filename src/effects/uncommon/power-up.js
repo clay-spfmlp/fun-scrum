@@ -1,7 +1,7 @@
 // Power Up: a mug is fitted with hero armor and charged with coffee, well past the end of the meter.
 import { confettiBurst, flash, screenShake } from '../primitives'
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playClink, playPowerUp, playRiser, playRumble, playThump } from '../sound'
 
 export const duration = 3700
@@ -30,7 +30,7 @@ export function run(container, { winner } = {}) {
   const name = (winner || 'The champ').toUpperCase()
   // The stage takes the shape of the window: x 0 is the middle, y 0 is the top of the platform.
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const top = -H * (wide ? 0.63 : 0.62)
   const x0 = wide ? -60 : -70

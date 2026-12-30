@@ -1,7 +1,7 @@
 // Portal: a bug ticket falls through the floor and out of the ceiling, reopened every time, until somebody closes it.
 import { confettiBurst } from '../primitives'
 import { later, prefersReducedMotion } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playChime, playPowerUp, playRiser, playThump, playWhoosh, playZap } from '../sound'
 
 export const duration = 3800
@@ -15,7 +15,7 @@ const BOX = 170
 export function run(container, { winner } = {}) {
   const name = (winner || 'You').toUpperCase()
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const reduced = prefersReducedMotion()
   // The room: a back wall, and the other four sides opening towards us.

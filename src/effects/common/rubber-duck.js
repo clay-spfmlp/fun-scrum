@@ -1,6 +1,6 @@
 // Rubber Duck Debug: the duck has listened to the whole bug, and it has one thing to say.
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playPop, playSqueak } from '../sound'
 
 export const duration = 2800
@@ -41,12 +41,14 @@ const DUCK = `
 export function run(container, { winner } = {}) {
   const words = LINES[Math.floor(Math.random() * LINES.length)](winner || 'someone')
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
+  // The things on a wide screen are laid out 1600 across, and this puts them in the middle.
+  const side = wide ? (W - 1600) / 2 : 0
   const desk = H * (wide ? 0.76 : 0.8)
-  const screen = wide ? { x: 620, y: 50, w: 920, h: desk - 150 } : { x: 50, y: 90, w: 760, h: H - 810 }
-  const duck = wide ? { x: 380, y: H - 80, size: 1.2 } : { x: 390, y: H - 130, size: 1.2 }
-  const bubble = wide ? { x: 850, y: 105, w: 660, h: 370 } : { x: 90, y: 290, w: 680, h: 400 }
+  const screen = wide ? { x: side + 620, y: 50, w: 920, h: desk - 150 } : { x: 50, y: 90, w: 760, h: H - 810 }
+  const duck = wide ? { x: side + 380, y: H - 80, size: 1.2 } : { x: 390, y: H - 130, size: 1.2 }
+  const bubble = wide ? { x: side + 850, y: 105, w: 660, h: 370 } : { x: 90, y: 290, w: 680, h: 400 }
   const size = wide ? 78 : 76
   const mid = bubble.x + bubble.w / 2
   const top = bubble.y + bubble.h / 2 - ((words.length - 1) * size * 1.2) / 2 + size * 0.34

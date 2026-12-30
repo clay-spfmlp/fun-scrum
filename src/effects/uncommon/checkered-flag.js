@@ -1,7 +1,7 @@
 // Checkered Flag: the finish straight at sunset. One car, gone before you see it, then the times.
 import { screenShake } from '../primitives'
 import { later, prefersReducedMotion } from '../runtime'
-import { scene } from '../scenes'
+import { scene, stageWidth } from '../scenes'
 import { playPop, playSample } from '../sound'
 
 export const duration = 3500
@@ -101,7 +101,7 @@ function timingBoard(root, name, tall) {
 
 export function run(container, { winner } = {}) {
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const reduced = prefersReducedMotion()
   // y 0 is where the wheels touch the road.

@@ -1,6 +1,6 @@
 // Gold Star: the highest honor a stand-up can give, stuck down by the teacher.
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playChime, playClink, playThump, playTypewriter } from '../sound'
 
 export const duration = 2700
@@ -23,7 +23,7 @@ const foil = (r) => FOLDS.map((color, i) => `<path d="M0 0L${point(i, r)}L${poin
 
 export function run(container, { winner } = {}) {
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const [top, left] = [-H / 2, -W / 2]
   const name = `${winner || 'You'}!`

@@ -1,7 +1,7 @@
 // Konami Code: the ten most famous button presses there are, and what they unlock at work.
 import { screenShake } from '../primitives'
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playCountdownBlip, playPowerUp } from '../sound'
 
 export const duration = 2800
@@ -16,7 +16,7 @@ const ARROW = 'M0 -30L30 4H12V30H-12V4H-30Z'
 
 export function run(container, { winner } = {}) {
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const [left, top] = [-W / 2, -H / 2]
   const name = `FOR ${(winner || 'Player 1').toUpperCase()}`

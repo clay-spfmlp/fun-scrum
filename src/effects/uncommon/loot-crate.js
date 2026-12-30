@@ -1,7 +1,7 @@
 // Loot Crate: a warehouse belt of boring boxes brings one golden crate, and it holds something truly rare.
 import { confettiBurst, flash, screenShake } from '../primitives'
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playChaChing, playCountdownBlip, playPowerUp, playRiser, playThump } from '../sound'
 
 export const duration = 3800
@@ -31,7 +31,7 @@ export function run(container, { winner } = {}) {
   const loot = LOOT[Math.floor(Math.random() * LOOT.length)]
   // The stage takes the shape of the window: x 0 is the middle, y 0 is the top of the belt.
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const top = -H * 0.76
   const every = (n, draw) => Array.from({ length: n }, (_, i) => draw(i)).join('')

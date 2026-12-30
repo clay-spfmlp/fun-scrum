@@ -29,7 +29,7 @@ const ITEMS = [[0, 0, 'BUGS'], [1, 2, 'DOCS'], [2, 5, 'TESTS'], [3, 4, 'DEMO']]
 
 export function run(container, { winner } = {}) {
   const name = winner ?? 'The team'
-  const { W, H, box, print, play } = arcade(container, duration)
+  const { W, H, box, print, play } = arcade(container, duration, 300)
   const tall = H > W
   const strip = tall ? 46 : 0
   const cell = Math.min(Math.floor((H - strip) / ROWS), Math.floor((W - 8) / COLS))

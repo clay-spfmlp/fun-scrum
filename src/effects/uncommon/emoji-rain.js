@@ -1,6 +1,6 @@
 // The weather forecast: a 100% chance of emoji, and it is never wrong.
 import { later, prefersReducedMotion } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playRumble, playSample } from '../sound'
 
 export const duration = 3800
@@ -15,12 +15,13 @@ const cloud = (x, y, size, color, side) =>
 
 export function run(container, { winner } = {}) {
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const bar = wide ? 130 : 200
   const ground = H - bar
   // The umbrella: x, the y of its rim, and half its width.
-  const brolly = wide ? { x: 1130, y: ground - 270, r: 300 } : { x: 430, y: ground - 262, r: 290 }
+  const brolly = wide ? { x: W * 0.66, y: ground - 270, r: 300 } : { x: 430, y: ground - 262, r: 290 }
+  const puffs = wide ? Math.ceil(W / 300) : 4
   const { x: bx, y: by, r } = brolly
   const name = (winner || 'You').toUpperCase()
   const cards = wide ? [90, 250, 620] : [50, 330, 760]
@@ -41,7 +42,7 @@ export function run(container, { winner } = {}) {
         <path d="M-${r * 0.66} 0Q-${r * 0.6} -${r * 0.5} 0 -${r * 0.68}Q-${r * 0.3} -${r * 0.4} -${r * 0.33} 0Q-${r * 0.5} -44 -${r * 0.66} 0ZM${r * 0.66} 0Q${r * 0.6} -${r * 0.5} 0 -${r * 0.68}Q${r * 0.3} -${r * 0.4} ${r * 0.33} 0Q${r * 0.5} -44 ${r * 0.66} 0Z" fill="#fff" fill-opacity=".85"/>
       </g></g>
       <foreignObject x="0" y="0" width="${W}" height="${ground}"><canvas xmlns="http://www.w3.org/1999/xhtml" width="${W}" height="${Math.round(ground)}" style="display:block"></canvas></foreignObject>
-      ${Array.from({ length: wide ? 6 : 4 }, (_, i) => cloud(60 + i * 300, wide ? 40 + (i % 2) * 40 : 80 + (i % 2) * 70, 1.05, i % 2 ? '#e9f0fa' : '#c3d0e4', i < (wide ? 3 : 2) ? 'left' : 'right')).join('')}
+      ${Array.from({ length: puffs }, (_, i) => cloud(60 + i * 300, wide ? 40 + (i % 2) * 40 : 80 + (i % 2) * 70, 1.05, i % 2 ? '#e9f0fa' : '#c3d0e4', i < puffs / 2 ? 'left' : 'right')).join('')}
       <g class="emr-card"><g transform="translate(${cx} ${cy})">
         <rect width="${cw}" height="290" rx="26" fill="#0d1b3ee8"/><rect width="${cw}" height="74" rx="26" fill="#1769ff"/><path d="M0 40H${cw}V74H0Z" fill="#1769ff"/>
         <text x="32" y="53" font-size="42">TODAY'S FORECAST</text>
@@ -81,7 +82,7 @@ export function run(container, { winner } = {}) {
   const ctx = canvas.getContext('2d')
   const slot = SIZE / 2
   const heap = new Array(Math.ceil(W / slot) + 1).fill(0)
-  const drops = Array.from({ length: wide ? 270 : 190 }, (_, i) => ({ at: POUR + i * (wide ? 9 : 13), x: Math.random() * W, y: -SIZE, vx: 0, vy: 700 + Math.random() * 300, spin: Math.random() * 6, turn: Math.random() * 8 - 4, sprite: sprites[i % sprites.length] }))
+  const drops = Array.from({ length: wide ? 340 : 190 }, (_, i) => ({ at: POUR + i * (wide ? 7 : 13), x: Math.random() * W, y: -SIZE, vx: 0, vy: 700 + Math.random() * 300, spin: Math.random() * 6, turn: Math.random() * 8 - 4, sprite: sprites[i % sprites.length] }))
 
   const step = (d, dt) => {
     if (d.done) return

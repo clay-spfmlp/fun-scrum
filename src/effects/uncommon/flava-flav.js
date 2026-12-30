@@ -43,7 +43,7 @@ export function run(container, { winner } = {}) {
   // Where things go on each shape of screen.
   const at = tall
     ? { box: '0 0 860 1500', clip: [40, 70, 780], clock: [430, 860, 195], shout: [430, 1250, 104], words: [430, 1350, 800] }
-    : { box: '0 0 1600 900', clip: [70, 60, 920], clock: [1312, 400, 208], shout: [800, 752, 180], words: [800, 850, 1500] }
+    : { box: '-160 -60 1920 1040', clip: [70, 60, 920], clock: [1312, 400, 208], shout: [800, 752, 180], words: [800, 850, 1500] }
   const [x, y, w] = at.clip
   const h = (w / 250) * 177
   const seen = h * SHOWN

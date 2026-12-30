@@ -1,6 +1,6 @@
 // A stadium wave by a full house of desk ducks, mugs and plants. One of them has a slow connection.
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playSqueak, playWhoosh } from '../sound'
 
 export const duration = 2800
@@ -25,7 +25,7 @@ const PAINT = ['#ffffff', '#ff6b57', '#3fd0c9', '#ffb3d1', '#ffe08a']
 export function run(container, { winner } = {}) {
   const who = (winner ?? 'the winner').toUpperCase()
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   // One line on a wide screen, two on a phone.
   const rowsOf = (first, second) => (wide ? [`${first} ${second}`] : [first, second])

@@ -1,7 +1,7 @@
 // Photo Finish: the official black-and-white picture. A snail, the build and an office chair, all in a rush.
 import { flash } from '../primitives'
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playClink, playCountdownBlip, playTypewriter, playWhoosh } from '../sound'
 
 export const duration = 2800
@@ -32,7 +32,7 @@ const CHAIR = `
 
 export function run(container, { winner } = {}) {
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const name = (winner || 'You').toUpperCase()
   const size = wide ? 0.74 : 1.3

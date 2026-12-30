@@ -1,6 +1,6 @@
 // Nyan Cat: across a pixel sky on a rainbow, with the count of how long the winner has nyaned.
 import { prefersReducedMotion } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playSample } from '../sound'
 
 // Only the cat of nyan-cat.gif, one image pixel for each drawn pixel, four frames of 38x26.
@@ -22,7 +22,7 @@ export function run(container, { winner } = {}) {
   const name = (winner || 'You').toUpperCase()
   const [width, height] = [window.innerWidth, window.innerHeight]
   const wide = width > height
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * height) / width
   const base = H - (wide ? 60 : 200)
   const small = wide ? 66 : 50
@@ -40,7 +40,7 @@ export function run(container, { winner } = {}) {
 
   // Drawn tiny and blown up, so that everything shares the cat's fat pixels.
   const canvas = document.createElement('canvas')
-  const cols = (canvas.width = wide ? 96 : 54)
+  const cols = (canvas.width = wide ? 128 : 54)
   const rows = (canvas.height = Math.ceil((cols * height) / width))
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated'
   root.prepend(canvas)
@@ -49,9 +49,9 @@ export function run(container, { winner } = {}) {
   cat.src = CAT
   // No stars behind the name, where they would look like specks on the letters.
   const sky = Math.floor((rows * (base - small * 1.35 - (wide ? 130 : 104))) / H) - 3
-  const stars = Array.from({ length: wide ? 18 : 20 }, (_, i) => ({ x: Math.random() * (cols + 8), y: Math.round(((i + 0.5) / (wide ? 18 : 20)) * sky), speed: 14 + (i % 3) * 11, phase: i * 1.7 }))
+  const stars = Array.from({ length: wide ? 26 : 20 }, (_, i) => ({ x: Math.random() * (cols + 8), y: Math.round(((i + 0.5) / (wide ? 26 : 20)) * sky), speed: 14 + (i % 3) * 11, phase: i * 1.7 }))
   const middle = Math.round((cols - 34) / 2)
-  const top = Math.round(rows * (wide ? 0.24 : 0.36))
+  const top = Math.round(rows * (wide ? 0.26 : 0.36))
 
   const draw = (ms) => {
     ctx.clearRect(0, 0, cols, rows)

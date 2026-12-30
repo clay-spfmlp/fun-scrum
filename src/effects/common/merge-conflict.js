@@ -1,6 +1,6 @@
 // Merge Conflict: two versions, three buttons, and everybody knows which one gets clicked.
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playChime, playErrorChord, playPop, playTypewriter } from '../sound'
 
 export const duration = 2800
@@ -30,7 +30,7 @@ export function run(container, { winner } = {}) {
   const [yours, theirs] = pick(SIDES)
   const [good, bad] = pick(RESULTS)
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const [step, size, gutter] = wide ? [68, 50, 130] : [88, 46, 84]
   const codeY = wide ? 218 : 580

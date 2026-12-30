@@ -1,7 +1,7 @@
 // Hole in One: the ball rattles in, the scoreboard flips, and the commentator whispers what it really was.
 import { confettiBurst } from '../primitives'
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playClink, playSample } from '../sound'
 
 // The moving frames of golf-hole-in-one.webp, enlarged and cropped below the words printed on it,
@@ -30,11 +30,13 @@ export function run(container, { winner } = {}) {
   const name = full.length > 16 ? full.split(' ')[0] : full
   const whisper = WHISPERS[Math.floor(Math.random() * WHISPERS.length)]
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
-  const band = wide ? H : W * 0.86
-  const top = wide ? 0 : H * 0.4
-  const [boardX, boardY] = wide ? [W - 690, 40] : [(W - 640) / 2, top - 440]
+  // On a wide screen the whole picture is shown, in a frame.
+  const band = wide ? H - 120 : W * 0.86
+  const top = wide ? 60 : H * 0.4
+  const [across, from] = wide ? [(band * 874) / 522, 110] : [W, 0]
+  const [boardX, boardY] = wide ? [W - 740, 110] : [(W - 640) / 2, top - 440]
   const strip = wide ? H - 120 : top + band + 60
 
   // The board is 640 wide: a name plate and a number plate in each row.
@@ -46,7 +48,8 @@ export function run(container, { winner } = {}) {
     duration,
     background: 'repeating-linear-gradient(100deg, #55822f 0 90px, #4c762a 90px 180px)',
     svg: `
-      <svg class="golfx-frame" x="0" y="${top}" width="${W}" height="${band}" style="overflow:hidden;width:${W}px;height:${band}px" preserveAspectRatio="xMidYMax slice"><image href="${FRAMES}" width="3520" height="2112"/></svg>
+      ${wide ? `<rect x="${from - 20}" y="${top - 20}" width="${across + 40}" height="${band + 40}" rx="8" fill="#fdfcf5"/>` : ''}
+      <svg class="golfx-frame" x="${from}" y="${top}" width="${across}" height="${band}" style="overflow:hidden;width:${across}px;height:${band}px" preserveAspectRatio="xMidYMax slice"><image href="${FRAMES}" width="3520" height="2112"/></svg>
       <g transform="translate(${boardX} ${boardY})">
         <rect x="6" y="10" width="640" height="390" rx="14" opacity=".35"/><rect width="640" height="390" rx="14" fill="#14532d"/><rect x="8" y="8" width="624" height="374" rx="9" fill="none" stroke="#e9d58a" stroke-width="3"/>
         <text x="320" y="70" font-size="50" text-anchor="middle" letter-spacing="10" style="font-family:Georgia,serif;fill:#e9d58a">LEADERS</text>

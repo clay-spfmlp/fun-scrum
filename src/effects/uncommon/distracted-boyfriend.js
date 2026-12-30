@@ -52,7 +52,7 @@ export function run(container, { winner } = {}) {
     img.alt = ''
     parent.appendChild(img)
   }
-  if (tall) addPicture(root, 'dbx-blur')
+  addPicture(root, 'dbx-blur')
   const world = root.appendChild(document.createElement('div'))
   world.className = 'dbx-world'
   addPicture(world, '')
@@ -70,9 +70,9 @@ export function run(container, { winner } = {}) {
     move('.dbx-world', [shot(near, CLOSE[2]), shot(width / (RIGHT - LEFT), (LEFT + RIGHT) / 2)], { ms: 350, at: TIMES[2] + 850, easing: 'ease-in-out', fill: 'forwards' })
   } else {
     // A slow push in, then a quick one toward the look on her face.
-    const whole = Math.max(width / 1600, height / 900)
+    const whole = Math.min(width / 1600, height / 900) * 0.96
     move('.dbx-world', [shot(whole, 800), shot(whole * 1.04, 800)], { ms: TIMES[2] })
-    move('.dbx-world', [shot(whole * 1.04, 800), shot(whole * 1.1, 890, 430)], { ms: 220, at: TIMES[2], fill: 'forwards' })
+    move('.dbx-world', [shot(whole * 1.04, 800), shot(whole * 1.08, 800)], { ms: 220, at: TIMES[2], fill: 'forwards' })
   }
 
   SETS[Math.floor(Math.random() * SETS.length)](winner || 'You').forEach((text, i) => {

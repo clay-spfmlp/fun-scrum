@@ -1,7 +1,7 @@
 // Mystery Box: the star of the shop window. It could hold anything, and it holds that.
 import { confettiBurst } from '../primitives'
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playChime, playPop, playThump, playTypewriter } from '../sound'
 
 export const duration = 2800
@@ -31,7 +31,7 @@ const PRIZES = [
 
 export function run(container, { winner } = {}) {
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const who = `${(winner || 'You').toUpperCase()} WON`
   const [prize, note, art] = PRIZES[Math.floor(Math.random() * PRIZES.length)]

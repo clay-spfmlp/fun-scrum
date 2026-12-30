@@ -1,7 +1,7 @@
 // More Cowbell: a 70s recording studio, one very large slider, and the only note the producer has.
 import { screenShake } from '../primitives'
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playSample } from '../sound'
 
 const LINE = '/sounds/gotta-have-more-cowbell.mp3'
@@ -42,12 +42,12 @@ const vu = (i) => `
 export function run(container, { winner } = {}) {
   const who = `${(winner || 'You').toUpperCase()}’S CODE REVIEW:`
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const desk = wide ? H * 0.72 : H * 0.55
-  const middle = wide ? 1000 : W / 2
-  const view = wide ? [450, 268, 1100, desk - 268 + 10] : [40, 400, 780, desk - 400 + 10]
-  const bell = wide ? [1000, 268 + (desk - 268) * 0.56, 0.86] : [390, 400 + (desk - 400) * 0.56, 1.15]
+  const middle = wide ? 450 + (W - 500) / 2 : W / 2
+  const view = wide ? [450, 268, W - 500, desk - 268 + 10] : [40, 400, 780, desk - 400 + 10]
+  const bell = wide ? [middle, 268 + (desk - 268) * 0.56, 0.86] : [390, 400 + (desk - 400) * 0.56, 1.15]
   // The slider: its panel, and the travel of its cap from 0 to 10. The last hits go on from there.
   const [px, py, pw, ph] = wide ? [50, 210, 330, H - 240] : [40, desk + 40, 330, H - desk - 80]
   const [low, high] = [py + ph - 150, py + 110]
@@ -72,7 +72,7 @@ export function run(container, { winner } = {}) {
       <rect x="${view[0] - 18}" y="${view[1] - 18}" width="${view[2] + 36}" height="${view[3] + 36}" rx="30" fill="#1b0d06"/>
       <g clip-path="url(#cowbx-glass)">
         <rect x="${view[0]}" y="${view[1]}" width="${view[2]}" height="${view[3]}" fill="url(#cowbx-room)"/>
-        ${every(8, (i) => `<path d="M${view[0] + 14 + i * 142} ${view[1]}h114v${view[3]}h-114Z" fill="#2a0e06" opacity=".22"/>`)}
+        ${every(Math.ceil(view[2] / 142), (i) => `<path d="M${view[0] + 14 + i * 142} ${view[1]}h114v${view[3]}h-114Z" fill="#2a0e06" opacity=".22"/>`)}
         <g transform="translate(${bell[0]} ${bell[1]}) scale(${bell[2]})">
           <path d="M0-250V-900" stroke="#1a1411" stroke-width="12"/>
           <g class="cowbx-rings">${[230, 300, 370].map((r) => `<path d="M${-r * 0.8} ${-r * 0.6}A${r} ${r} 0 0 0 ${-r * 0.8} ${r * 0.6}M${r * 0.8} ${-r * 0.6}A${r} ${r} 0 0 1 ${r * 0.8} ${r * 0.6}" fill="none" stroke="#ffe9a8" stroke-width="12" stroke-linecap="round"/>`).join('')}</g>
@@ -82,7 +82,7 @@ export function run(container, { winner } = {}) {
         <path d="M${view[0]} ${view[1] + 260}L${view[0] + 330} ${view[1]}h110L${view[0]} ${view[1] + 350}Z" fill="#fff" opacity=".12"/>
       </g>
       <path d="M-900 ${desk}H${W + 900}V${H + 900}H-900Z" fill="#3b1d0d"/><path d="M-900 ${desk + 22}H${W + 900}V${H + 900}H-900Z" fill="url(#cowbx-steel)"/>
-      ${every(3, (i) => (wide || i < 2 ? `<g transform="translate(${wide ? 460 + i * 372 : 430} ${wide ? desk + 42 : desk + 60 + i * 250}) scale(${wide ? 1.12 : 1.25})">${vu(i)}</g>` : ''))}
+      ${every(3, (i) => (wide || i < 2 ? `<g transform="translate(${wide ? middle - 180 + (i - 1) * 500 : 430} ${wide ? desk + 42 : desk + 60 + i * 250}) scale(${wide ? 1.12 : 1.25})">${vu(i)}</g>` : ''))}
       ${wide ? '' : every(4, (i) => `<g transform="translate(${470 + i * 98} ${H - 130})"><circle r="38" fill="#141210"/><circle r="28" fill="#c9b08a"/><path d="M0 0 ${[-14, 10, 18, -20][i]}-24" stroke="#141210" stroke-width="7"/></g>`)}
       <rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="14" fill="#c8c2b6" stroke="#6f6a60" stroke-width="6"/>
       ${screw(px + 26, py + 26)}${screw(px + pw - 26, py + 26)}${screw(px + 26, py + ph - 26)}${screw(px + pw - 26, py + ph - 26)}

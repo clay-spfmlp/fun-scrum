@@ -1,7 +1,7 @@
 // Warp Speed: from the bridge of a starship to a place nobody has ever seen, the Done column. Population: the winner.
 import { flash } from '../primitives'
 import { later, prefersReducedMotion } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playBeepBoop, playChime, playPop, playRiser, playThump, playWhoosh } from '../sound'
 
 export const duration = 3800
@@ -68,7 +68,7 @@ export function run(container, { winner } = {}) {
   // A long name needs the whole line.
   const greeting = name.length > 14 ? name : `HI, ${name}`
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const [top, sill, side] = [-H / 2 + 44, H / 2 - (wide ? 265 : 400), W / 2]
   const middle = (top + sill) / 2

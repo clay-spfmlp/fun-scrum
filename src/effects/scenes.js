@@ -45,9 +45,10 @@ export function scene(container, { duration, background, svg = '', className = '
 // How many units wide a full-screen drawing should be. An upright phone gets 860. Anything wider
 // than it is tall gets at least 1600, and enough more that it is never under 900 tall: a browser
 // window with its tabs and address bar is wider than 16:9, and would lose the bottom otherwise.
-export function stageWidth() {
+// `least` asks for more height than that, which stands the camera further back.
+export function stageWidth(least = 900) {
   const shape = window.innerWidth / window.innerHeight
-  return shape > 1 ? Math.max(1600, Math.round(900 * shape)) : 860
+  return shape > 1 ? Math.max((1600 * least) / 900, Math.round(least * shape)) : 860
 }
 
 // SVG text can't shrink to fit by itself, and names vary from "Jo" to a full signature.

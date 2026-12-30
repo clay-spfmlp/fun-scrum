@@ -1,7 +1,7 @@
 // An air horn, much too close, and a sound meter that reports who is awake now.
 import { screenShake } from '../primitives'
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playAirhorn } from '../sound'
 
 export const duration = 2700
@@ -38,11 +38,13 @@ export function run(container, { winner } = {}) {
   const who = (winner ?? 'You').toUpperCase()
   const reports = ['WHOLE TEAM: AWAKE', CASUALTIES[Math.floor(Math.random() * CASUALTIES.length)], `${who}: IN THE BUILDING`]
   const wide = window.innerWidth > window.innerHeight
-  const W = wide ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
-  const can = wide ? { x: 250, y: H / 2 - 70, s: 1.12 } : { x: 170, y: H * 0.34, s: 0.98 }
+  // The things on a wide screen are laid out 1600 across, and this puts them in the middle.
+  const side = wide ? (W - 1600) / 2 : 0
+  const can = wide ? { x: side + 250, y: H / 2 - 70, s: 1.12 } : { x: 170, y: H * 0.34, s: 0.98 }
   const mouth = { x: can.x + 500 * can.s, y: can.y - 130 * can.s }
-  const panel = wide ? { x: 890, y: H / 2 - 20, w: 660 } : { x: 50, y: H * 0.66, w: 760 }
+  const panel = wide ? { x: side + 890, y: H / 2 - 20, w: 660 } : { x: 50, y: H * 0.66, w: 760 }
   const inner = panel.w - 70
 
   const rays = Array.from({ length: 16 }, (_, i) => {
