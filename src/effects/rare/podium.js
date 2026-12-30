@@ -248,7 +248,7 @@ export function run(container, { winner } = {}) {
   const calm = prefersReducedMotion()
   const W = window.innerWidth
   const H = window.innerHeight
-  const U = Math.min(H, W * 1.35)
+  const U = Math.min(W > H ? H * 0.86 : H, W * 1.35)
   const ratio = Math.min(window.devicePixelRatio || 1, 2, 2000 / Math.max(W, H))
 
   const canvas = document.createElement('canvas')

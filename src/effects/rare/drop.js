@@ -1,7 +1,7 @@
 // Legendary Drop: an ancient vault opens, and the treasure inside is office equipment.
 import { confettiBurst, flash, screenShake } from '../primitives'
 import { later } from '../runtime'
-import { fitSize, scene } from '../scenes'
+import { fitSize, scene, stageWidth } from '../scenes'
 import { playClink, playFanfare, playRiser, playRumble, playThump } from '../sound'
 
 export const duration = 4800
@@ -32,7 +32,7 @@ export function run(container, { winner } = {}) {
   const loot = LOOT[Math.floor(Math.random() * LOOT.length)]
   // Names are in capitals, wider than fitSize expects, so they get less room than there is.
   // The stage takes the shape of the window: x 0 is the middle, y 0 is the top of the plinth.
-  const W = window.innerWidth > window.innerHeight ? 1600 : 860
+  const W = stageWidth(1060)
   const H = (W * window.innerHeight) / window.innerWidth
   const top = -H * 0.74
   const cardY = top + H / 2 - 375

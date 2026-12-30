@@ -30,6 +30,9 @@ const CSS = `
 .finex { color: #fff; }
 .finex-shot { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 45% 0; }
 .finex-close { top: -14%; }
+/* A wide screen shows the whole picture, melting into a blurred copy of itself. */
+.finex-wide .finex-shot { left: 50%; top: 0; width: auto; max-width: none; translate: -50% 0; mask-image: linear-gradient(90deg, #0000, #000 7% 93%, #0000); }
+.finex-wide .finex-far { top: -5%; width: 110%; height: 110%; mask-image: none; filter: blur(26px); }
 .finex-tall .finex-shot { top: 28%; height: 54%; object-position: 28% 0; }
 .wheel-fx-scene .finex-fire { inset: auto 0 0; height: 100%; }
 .finex-tongue { transform-box: fill-box; transform-origin: 50% 100%; }
@@ -77,13 +80,15 @@ function fire(width, step, low, high) {
 export function run(container, { winner } = {}) {
   const [width, height] = [window.innerWidth, window.innerHeight]
   const tall = height > width
-  const { root, move } = scene(container, { duration, background: stage, className: `finex ${tall ? 'finex-tall' : ''}` })
+  const { root, move } = scene(container, { duration, background: stage, className: `finex ${tall ? 'finex-tall' : 'finex-wide'}` })
   root.appendChild(document.createElement('style')).textContent = CSS
 
   const shots = add(root, 'finex-shots')
+  if (!tall) addShot(shots, ROOM, 'finex-far')
   addShot(shots, ROOM)
   later(() => {
     shots.replaceChildren()
+    if (!tall) addShot(shots, CLOSE, 'finex-far')
     addShot(shots, CLOSE, 'finex-close')
   }, CUT)
 

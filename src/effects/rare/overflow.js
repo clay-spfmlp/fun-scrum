@@ -71,7 +71,7 @@ export function run(container, { winner } = {}) {
   const name = winner || 'You'
   const [width, height] = [window.innerWidth, window.innerHeight]
   const tall = height > width
-  const em = tall ? Math.min(width / 19.5, height / 34) : Math.min(width / 40, height / 22.5)
+  const em = tall ? Math.min(width / 19.5, height / 34) : Math.min(width / 46, height / 26)
   const reduced = prefersReducedMotion()
   const move = (el, keyframes, ms, at, easing = 'cubic-bezier(.2,1.3,.4,1)') =>
     el.animate(keyframes, { duration: reduced ? 1 : ms, delay: at, easing, fill: 'both' })

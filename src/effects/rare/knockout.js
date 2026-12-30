@@ -271,7 +271,7 @@ export function run(container, { winner } = {}) {
   const calm = prefersReducedMotion()
   const W = window.innerWidth
   const H = window.innerHeight
-  const U = Math.min(H, W * 1.4)
+  const U = Math.min(W > H ? H * 0.84 : H, W * 1.4)
   const ratio = Math.min(window.devicePixelRatio || 1, 2, 2000 / Math.max(W, H))
 
   const canvas = document.createElement('canvas')
@@ -302,8 +302,8 @@ export function run(container, { winner } = {}) {
     c.translate(U / 2, U * 0.36)
     drawBoxer(c, U)
   })
-  const pw = Math.min(W * 0.92, H * 1.2)
-  const ph = Math.min(H * 0.9, pw * 1.25)
+  const pw = Math.min(W * 0.92, H * (W > H ? 1.06 : 1.2))
+  const ph = Math.min(H * (W > H ? 0.8 : 0.9), pw * 1.25)
   const poster = layer(pw, ph, ratio, (c) => drawPoster(c, pw, ph, name))
 
   const drawView = (art, dy = 0) => ctx.drawImage(art, -W * M, -H * M + dy, W * (1 + 2 * M), H * (1 + 2 * M))

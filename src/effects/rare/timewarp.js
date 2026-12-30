@@ -161,8 +161,8 @@ export function run(container, { winner } = {}) {
     ctx.globalAlpha = 1
   }
 
-  const pageW = Math.min(W * 0.8, H * 0.86)
-  const pageH = Math.min(pageW * 0.74, H * 0.68)
+  const pageW = Math.min(W * 0.8, H * (W > H ? 0.72 : 0.86))
+  const pageH = Math.min(pageW * 0.74, H * (W > H ? 0.57 : 0.68))
   const drawPage = ({ when }) => {
     ctx.shadowColor = '#0009'
     ctx.shadowBlur = 30
