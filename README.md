@@ -16,6 +16,14 @@ npm run dev
 | `npm test` | Vitest run. |
 | `npm run lint` | Oxlint. |
 
+## Hosting
+
+Every merge into `main` is tested and published to GitHub Pages, at
+https://clay-spfmlp.github.io/fun-scrum/ (`.github/workflows/pages.yml`). The site lives under
+`/fun-scrum/` there, so that build uses `--base=/fun-scrum/`, and a small plugin in
+`vite.config.js` moves the `/images/…` and `/sounds/…` addresses in our code along with it.
+If the repo is renamed, change the base to match.
+
 ## How it works
 
 State lives in `localStorage` in one browser, so the same person should share their screen
