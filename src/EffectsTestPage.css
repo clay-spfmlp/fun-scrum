@@ -1,0 +1,151 @@
+.effects-test-page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  text-align: center;
+}
+
+.effects-test-fx-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* The blank stage each effect plays against, matching how the wheel presents them. Sits
+   just under the effects layer (z-index 5) and above the page, so the chrome is hidden but
+   the animation is not. Clickable, because otherwise the page is dead until it clears. */
+@keyframes effects-test-stage-kf {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.effects-test-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  cursor: pointer;
+  animation: effects-test-stage-kf 200ms ease-out both;
+}
+
+.effects-test-header h1 {
+  font-size: 30px;
+  margin: 0 0 6px;
+}
+
+.effects-test-back {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: var(--text-dim);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.effects-test-back:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.effects-test-header p {
+  margin: 0;
+  color: var(--text-dim);
+}
+
+.effects-test-last-played {
+  margin-top: 8px !important;
+  color: var(--accent) !important;
+  font-weight: 600;
+}
+
+.effects-test-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.effects-test-filters label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-dim);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.effects-test-filters select {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.effects-test-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.effects-test-sequence {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.effects-test-sequence:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.effects-test-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.effects-test-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-left: 4px solid var(--tier-color);
+  background: var(--card-bg);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  transition: transform 0.1s, background 0.15s;
+}
+
+.effects-test-button:hover {
+  background: rgba(255, 255, 255, 0.14);
+  transform: translateY(-1px);
+}
+
+.effects-test-tier {
+  flex: none;
+  color: var(--tier-color);
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}

@@ -1,0 +1,89 @@
+:root {
+  --bg-top: #1b1b3a;
+  --bg-bottom: #0f0f24;
+  --card-bg: rgba(255, 255, 255, 0.06);
+  --text: #f4f2ff;
+  --text-dim: #b8b4d9;
+  --accent: #ffd166;
+
+  /* Rarity colours, in the order games have trained everyone to read them: grey, green,
+     blue, purple, orange. Referenced from JS as var(--tier-<id>), so the keys have to
+     match the ids in src/tiers.js. */
+  --tier-common: #a8a4c8;
+  --tier-uncommon: #6ddf7f;
+  --tier-rare: #4aa3ff;
+  --tier-epic: #b06cff;
+  --tier-legendary: #ffb347;
+
+  font: 18px/145% system-ui, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: dark;
+  color: var(--text);
+  background: linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+h1,
+h2 {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* The overlay moves focus, so a visible focus ring is load-bearing here. */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Announced by screen readers, invisible on screen. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Sound toggle. Lives here rather than in App.css because both entry points use it —
+   the wheel and the effects test page — and only index.css is loaded by both. */
+.mute-toggle {
+  align-self: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--card-bg);
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+.mute-toggle:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.1);
+}
