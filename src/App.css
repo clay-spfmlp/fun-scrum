@@ -566,6 +566,18 @@
 
 /* Winner overlay */
 
+/* The scene is cleared before the card comes up, which leaves its plain stage colour, and
+   that can be anything from black to white. This dims it to a dark tint of itself so the
+   card always sits on something calm. A layer rather than a mixed colour, so it also works
+   for a stage that isn't a plain colour. */
+.winner-overlay-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 15, 36, 0.8);
+  animation: winner-overlay-kf 320ms ease-out both;
+}
+
 @keyframes winner-overlay-kf {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -616,7 +628,8 @@
 .winner-card {
   position: relative;
   z-index: 43;
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+  /* Solid, so the text reads the same whatever colour the celebration left behind it. */
+  background: linear-gradient(150deg, #2d2d58, #1a1a36);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 20px;
   padding: 36px 48px;
@@ -686,7 +699,8 @@
   border-radius: 999px;
   border: 2px solid var(--tier-color);
   background: color-mix(in srgb, var(--tier-color) 16%, transparent);
-  color: var(--tier-color);
+  /* Lightened, because the epic purple and rare blue are too dark to read as small text. */
+  color: color-mix(in srgb, var(--tier-color) 65%, white);
   font-size: 14px;
   font-weight: 800;
   letter-spacing: 1.5px;
